@@ -117,6 +117,27 @@ appropriate dependency/security updates.
 These fixes prevent new inconsistencies. They do not reconcile duplicate,
 deleted, or partially settled records already present in a live spreadsheet.
 
+## Automatic auto-debits on Vercel
+
+`vercel.json` schedules `/api/cron/auto-debits` daily at 00:05 UTC (08:05
+Malaysia time). The job runs the same catch-up and month-deduplication logic
+as a live workspace refresh, so the browser can be closed. It records due
+transactions in the sheet; it does not initiate bank payments. The daily check
+posts each rule only on or after its own scheduled day, once per month.
+
+Set a strong `CRON_SECRET` in the Vercel project's Production environment.
+Vercel sends it as `Authorization: Bearer <CRON_SECRET>` on cron requests.
+Keep `GOOGLE_SERVICE_ACCOUNT_KEY` configured in Production as well. Deploy the
+code, then check the Vercel Cron Jobs and function logs for a successful run.
+If a run fails, the next daily run catches up due months. The scheduled time
+assumes the Vercel runtime uses UTC; keep the cron time aligned with the
+runtime timezone so the local calendar date is correct.
+
+The existing in-process lock does not serialize requests across Vercel
+instances. A cron run that overlaps a workspace refresh can still race and
+create duplicate rows. A distributed lock or transactional store is needed
+before treating this as exactly-once posting under concurrent requests.
+
 ## Project Structure
 
 ```text
