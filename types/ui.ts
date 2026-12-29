@@ -1,9 +1,12 @@
+import type { SpendingBasis } from '../lib/spending';
 import type { MoneyTransaction } from '../types';
 
 export type AppModule = 'overview' | 'manager' | 'investment';
 export type InvestmentTab = 'dashboard' | 'funding';
 
 export type MoneyViewRequest =
+  | { kind: 'category'; name: string; basis: SpendingBasis }
+  | { kind: 'accounts' }
   | { kind: 'cards' }
   | { kind: 'history' }
   | { kind: 'transaction'; transaction: MoneyTransaction };

@@ -246,7 +246,7 @@ test('a single ordinary transfer exposes editing, deletion and full history', as
     assert.equal(button.parent.props.className, 'flex gap-1');
     await act(async () => button.props.onClick());
   }
-  const history = rendered.root.findAllByType('button').find((button) => text(button).includes('View All'));
+  const history = rendered.root.findAllByType('button').find((button) => text(button).includes('View all'));
   await act(async () => history.props.onClick());
   assert.equal(edited, transaction);
   assert.equal(deleted, transaction);
@@ -263,7 +263,7 @@ test('normal Add and command Add share the mounted manager form', async () => {
 test('Overview is the default and its Add action opens the existing transaction form', async () => {
   await mountHome();
   assert.equal(workspace().props.activeModule, 'overview');
-  await act(async () => rendered.root.findByType(Overview).props.onAddTransaction());
+  await act(async () => rendered.root.findByType(AppShell).props.onPrimaryAction());
   assert.equal(workspace().props.activeModule, 'overview');
   assert.equal(rendered.root.findByType(AddMoneyModal).props.isOpen, true);
 });
@@ -307,8 +307,55 @@ test('an Overview history request includes older months in the manager', async (
 
 test('leaving Overview closes its form rather than reopening it on return', async () => {
   await mountHome();
-  await act(async () => rendered.root.findByType(Overview).props.onAddTransaction());
+  await act(async () => rendered.root.findByType(AppShell).props.onPrimaryAction());
   await act(async () => workspace().props.onSelectModule('investment'));
   await act(async () => workspace().props.onSelectModule('overview'));
   assert.equal(rendered.root.findByType(AddMoneyModal).props.isOpen, false);
+});
+
+test('Overview can expand beyond four categories without losing the total or leaking rankings', async () => {
+  const { SpendingPanel } = require('../components/SpendingPanel.tsx');
+  const { getSpending } = require('../lib/spending.ts');
+  const { localISODate } = require('../lib/dates.ts');
+  const date = localISODate();
+  const transactions = ['Food', 'Fashion', 'Travel', 'Health', 'Fitness', 'Books'].map((category, index) => ({
+    date, type: 'Expense', category, amount: 100 - index * 10, id: String(index),
+  }));
+  const spending = getSpending(transactions, { month: date.slice(0, 7) }, 'purchase');
+  let selected;
+  const props = { spending, overview: true, basis: 'purchase', onChangeBasis: noop,
+    onSelect: name => { selected = name; }, periodLabel: 'This month' };
+  await act(async () => { rendered = create(h(SpendingPanel, props)); });
+  const rows = () => rendered.root.findAllByProps({ className: 'spending-row' });
+  assert.equal(rows().length, 4);
+  assert.match(text(rows()[0]), /Food.*100\.00.*22\.2%/);
+  assert.match(text(rendered.root), /450\.00/);
+  await act(async () => rendered.root.findByProps({ 'aria-expanded': false }).props.onClick());
+  assert.equal(rows().length, 6);
+  await act(async () => rows()[5].props.onClick());
+  assert.equal(selected, 'Books');
+  await act(async () => rendered.update(h(SpendingPanel, { ...props, hideValues: true })));
+  assert.equal(rows().length, 0);
+  assert.doesNotMatch(text(rendered.root), /450|Food|Books|%/);
+  assert.equal(rendered.root.findAllByType('svg').length, 0);
+});
+
+test('category detail from Overview uses exactly the selected basis, even for shared category names', async () => {
+  const { localISODate } = require('../lib/dates.ts');
+  const date = localISODate();
+  const data = { ...money, transactions: [
+    { id: 'paid', type: 'Expense', date, amount: 20, category: 'Food' },
+    { id: 'card', type: 'Expense', date, amount: 70, category: 'Food', isCardCharge: true },
+    { id: 'income', type: 'Income', date, amount: 600, category: 'Food' },
+  ] };
+  const show = basis => h(MoneyManager, { data, loading: false, onRefresh: noop,
+    viewRequest: { kind: 'category', name: 'Food', basis }, onViewRequestHandled: noop });
+  const dialog = () => rendered.root.findByProps({ 'aria-label': 'Food transactions' });
+  await act(async () => { rendered = create(show('purchase')); });
+  assert.match(text(dialog()), /RM 90\.00/);
+  assert.equal(dialog().findAllByProps({ 'aria-label': 'Edit transaction' }).length, 2);
+  await act(async () => rendered.update(show('paid')));
+  assert.equal(dialog().findAllByProps({ 'aria-label': 'Edit transaction' }).length, 1);
+  assert.match(text(dialog()), /RM 20\.00/);
+  assert.doesNotMatch(text(dialog()), /70\.00|600\.00/);
 });

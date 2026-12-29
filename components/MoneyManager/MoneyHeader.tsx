@@ -12,7 +12,7 @@ interface MoneyHeaderProps {
 
 export const MoneyHeader: React.FC<MoneyHeaderProps> = ({ monthLabel, isCustomDateMode, onPrevMonth, onNextMonth }) => (
   <div className="money-toolbar">
-    <h2 className="text-base font-semibold">Monthly cash flow</h2>
+    <h2 className="text-base font-semibold">{isCustomDateMode ? 'Selected dates' : 'Cash flow'}</h2>
     <div className={`workspace-period${isCustomDateMode ? ' is-custom' : ''}`}>
       <button type="button" onClick={onPrevMonth} disabled={isCustomDateMode} aria-label="Previous month" title="Previous month" className="workspace-icon-button"><ChevronLeft size={18} /></button>
       <strong>{monthLabel}</strong>

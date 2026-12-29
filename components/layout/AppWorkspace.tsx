@@ -120,7 +120,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
 
   const activeHideValue = activeModule === 'overview' ? hideBalance && hideInvestments : activeModule === 'manager' ? hideBalance : hideInvestments;
   const isFunding = activeModule === 'investment' && activeInvTab === 'funding';
-  const primaryActionLabel = isFunding ? 'Add cash flow' : activeModule === 'investment' ? 'Add Trade' : 'Add transaction';
+  const primaryActionLabel = isFunding ? 'Add cash flow' : activeModule === 'investment' ? 'Add trade' : 'Add transaction';
   const togglePrivacy = () => {
     if (activeModule === 'overview') {
       // A partially hidden overview becomes fully hidden with one action.
@@ -137,7 +137,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
   const headerSlot = isDemo ? (
     <div className="workspace-demo-banner">
       <div><Beaker size={16} /><span>Demo dataset / Read-only</span></div>
-      <Link href="/" className="focus-ring overview-accent">Go to Real App</Link>
+      <Link href="/" className="focus-ring overview-accent">Return to app</Link>
     </div>
   ) : undefined;
 
@@ -211,7 +211,6 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
               onOpenMoney={openMoney}
               onOpenInvestments={() => { onSelectInvTab('dashboard'); onSelectModule('investment'); }}
               onOpenFunding={() => { onSelectInvTab('funding'); onSelectModule('investment'); }}
-              onAddTransaction={openOverviewAdd}
             />
           ) : null}
 
@@ -250,16 +249,16 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
                     <p>
                       {!data ? 'Portfolio data is unavailable.' : holdings.length === 0
                         ? 'No active holdings.'
-                        : `You currently hold ${holdings.length} assets across ${Object.keys(sectors).length} sectors.`}
+                        : `${holdings.length} ${holdings.length === 1 ? 'holding' : 'holdings'} across ${Object.keys(sectors).length} ${Object.keys(sectors).length === 1 ? 'sector' : 'sectors'}`}
                     </p>
                     {topHolding ? (
                       <p className="mt-3">
-                        {`${topHolding.ticker} is your largest single position at ${hideInvestments ? '****' : `${topHolding.allocation.toFixed(1)}%`} allocation.`}
+                        {`Largest position · ${topHolding.ticker} ${hideInvestments ? '****' : `${topHolding.allocation.toFixed(1)}%`}`}
                       </p>
                     ) : null}
                     {leadSector ? (
                       <p className="mt-3">
-                        {`${leadSector[0]} is your dominant sector with approximately ${hideInvestments ? '****' : `${leadSectorWeight.toFixed(1)}%`} portfolio exposure.`}
+                        {`Largest sector · ${leadSector[0]} ${hideInvestments ? '****' : `${leadSectorWeight.toFixed(1)}%`}`}
                       </p>
                     ) : null}
                   </div>

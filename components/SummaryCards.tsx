@@ -17,14 +17,14 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ data, loading, hideV
       <div className="workspace-metric">
         <p className="workspace-metric-label">Portfolio value <span>USD</span></p>
         <div className="workspace-metric-value">{currency(data.netWorth)}</div>
-        <p className="workspace-metric-note">{data.holdings.length} active holdings</p>
+        <p className="workspace-metric-note">{data.holdings.length} active {data.holdings.length === 1 ? 'holding' : 'holdings'}</p>
       </div>
       <div className="workspace-metric">
-        <p className="workspace-metric-label">Lifecycle return</p>
-        <div className={`workspace-metric-value ${positive ? 'overview-positive' : 'overview-negative'}`}>
+        <p className="workspace-metric-label">Return on invested capital</p>
+        <div className={`workspace-metric-value ${hideValues ? '' : positive ? 'overview-positive' : 'overview-negative'}`}>
           {positive && !hideValues ? '+' : ''}{currency(data.totalPL)}
         </div>
-        <p className={`workspace-metric-note ${positive ? 'overview-positive' : 'overview-negative'}`}>
+        <p className={`workspace-metric-note ${hideValues ? '' : positive ? 'overview-positive' : 'overview-negative'}`}>
           {hideValues ? '****' : `${positive ? '+' : ''}${data.totalPLPercent.toFixed(2)}% all time`}
         </p>
       </div>

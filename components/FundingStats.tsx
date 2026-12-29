@@ -24,10 +24,10 @@ export const FundingStats: React.FC<FundingStatsProps> = ({ cashFlow, portfolio,
   const latest = [...cashFlow.conversions].sort((a, b) => b.date.localeCompare(a.date))[0];
   const reverse = latest && latest.amountMYR < 0 && latest.amountUSD < 0;
   const metrics = [
-    { label: 'Net Deposited MYR', value: displayValue(cashFlow.totalDepositedMYR, 'RM ', hideValues), note: 'Deposits less withdrawals' },
-    { label: 'Net Converted USD', value: displayValue(cashFlow.totalConvertedUSD, '$', hideValues), note: `Avg FX: ${hideValues ? '****' : cashFlow.avgRate.toFixed(4)} MYR/USD` },
-    { label: 'Available cash USD', value: portfolio ? displayValue(portfolio.cashBalance, '$', hideValues) : 'Unavailable', note: 'Uninvested cash' },
-    { label: 'Lifecycle P/L', value: lifecyclePL === null ? 'Unavailable' : displayValue(lifecyclePL, lifecyclePL >= 0 && !hideValues ? '+$' : '$', hideValues),
+    { label: 'Net deposits · MYR', value: displayValue(cashFlow.totalDepositedMYR, 'RM ', hideValues), note: 'Deposits less withdrawals' },
+    { label: 'Net converted · USD', value: displayValue(cashFlow.totalConvertedUSD, '$', hideValues), note: `Avg. rate ${hideValues ? '****' : cashFlow.avgRate.toFixed(4)} MYR/USD` },
+    { label: 'Available cash · USD', value: portfolio ? displayValue(portfolio.cashBalance, '$', hideValues) : 'Unavailable', note: 'Uninvested cash' },
+    { label: 'P/L vs net funding', value: lifecyclePL === null ? 'Unavailable' : displayValue(lifecyclePL, lifecyclePL >= 0 && !hideValues ? '+$' : '$', hideValues),
       note: lifecyclePL === null ? 'Portfolio unavailable' : hideValues ? '****' : `${lifecyclePercent >= 0 ? '+' : ''}${lifecyclePercent.toFixed(2)}% total return`,
       color: lifecyclePL === null || hideValues ? '' : lifecyclePL >= 0 ? 'overview-positive' : 'overview-negative' },
   ];
@@ -47,8 +47,8 @@ export const FundingStats: React.FC<FundingStatsProps> = ({ cashFlow, portfolio,
             items={[{ value: 'deposits', label: 'Deposits & withdrawals' }, { value: 'conversions', label: 'Conversions' }]} />
           <div role="tabpanel" id={`funding-panel-${tab}`} aria-labelledby={`funding-tab-${tab}`}>
             <div className="workspace-section-heading">
-              <h2>{tab === 'deposits' ? 'Deposit / Withdrawal History (MYR)' : 'USD Conversions'}</h2>
-              <span>{tab === 'deposits' ? cashFlow.deposits.length : cashFlow.conversions.length} records</span>
+              <h2>{tab === 'deposits' ? 'Deposits and withdrawals · MYR' : 'USD conversions'}</h2>
+              <span>{tab === 'deposits' ? cashFlow.deposits.length : cashFlow.conversions.length} {(tab === 'deposits' ? cashFlow.deposits.length : cashFlow.conversions.length) === 1 ? 'record' : 'records'}</span>
             </div>
             <div className="workspace-table-scroll">
               {tab === 'deposits' ? (

@@ -23,7 +23,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <nav className="workspace-navigation" aria-label="Primary navigation">
-      <button type="button" className="workspace-mark focus-ring" onClick={() => onSelectModule('overview')} aria-label="AssetManager home" title="AssetManager home">A</button>
+      <button type="button" className="workspace-mark focus-ring" onClick={() => onSelectModule('overview')} aria-label="AssetManager home" title="AssetManager home"><span>A</span><strong>AssetManager</strong></button>
       <div className="workspace-nav-items">
         {items.map(({ id, label, icon: Icon, module, tab }) => {
           const active = activeModule === module && (!tab || activeInvTab === tab);
@@ -39,7 +39,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 onSelectModule(module);
               }}
             >
-              <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
+              <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
               <span>{label}</span>
             </button>
           );

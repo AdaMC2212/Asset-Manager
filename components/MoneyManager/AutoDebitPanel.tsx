@@ -72,15 +72,15 @@ export const AutoDebitPanel: React.FC<AutoDebitPanelProps> = ({ rules, hideValue
     <section className="workspace-section">
       <div className="workspace-section-heading">
         <div className="flex items-center gap-3">
-          <Repeat className="h-4 w-4 text-cyan-300" />
+          <Repeat className="h-4 w-4 text-slate-200" />
           <div>
-            <h3>Auto-Debits</h3>
+            <h3>Auto-debits</h3>
           </div>
         </div>
 
         <button disabled={readOnly} title={readOnly ? 'Demo is read-only' : 'Add rule'} onClick={onAdd} className="workspace-secondary-button">
           <Plus className="h-4 w-4" />
-          Add Rule
+          Add rule
         </button>
       </div>
 
@@ -95,13 +95,13 @@ export const AutoDebitPanel: React.FC<AutoDebitPanelProps> = ({ rules, hideValue
               <div className="flex flex-col gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <div className="truncate text-sm font-bold text-white">{rule.name}</div>
-                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${rule.isActive ? 'bg-emerald-500/10 text-emerald-300' : 'bg-slate-700 text-slate-300'}`}>
+                    <div className="truncate text-sm font-semibold text-white">{rule.name}</div>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${rule.isActive ? 'bg-emerald-500/10 text-emerald-300' : 'bg-slate-700 text-slate-300'}`}>
                       {rule.isActive ? 'Active' : 'Paused'}
                     </span>
                   </div>
                   <div className="mt-1 text-xs text-slate-400">
-                    {rule.fromAccount} - {rule.category} - Every month on day {rule.dayOfMonth}
+                    {rule.fromAccount} - {rule.category} - Monthly on day {rule.dayOfMonth}
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-slate-500 sm:grid-cols-2">
                     <span>Next due {getNextDueDate(rule) || 'N/A'}</span>
@@ -110,7 +110,7 @@ export const AutoDebitPanel: React.FC<AutoDebitPanelProps> = ({ rules, hideValue
                 </div>
 
                 <div className="workspace-recurring-actions">
-                  <div className="mr-1 text-sm font-bold text-cyan-300">{displayValue(rule.amount, hideValues)}</div>
+                  <div className="mr-1 text-sm font-semibold text-slate-200">{displayValue(rule.amount, hideValues)}</div>
                   <button aria-label={`Edit ${rule.name}`} disabled={readOnly} title={readOnly ? 'Demo is read-only' : 'Edit rule'} onClick={() => onEdit(rule)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-indigo-400">
                     <Pencil className="h-4 w-4" />
                   </button>

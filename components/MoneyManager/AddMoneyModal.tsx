@@ -165,11 +165,11 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label={initialData ? 'Edit Transaction' : 'Add Transaction'} className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={initialData ? 'Edit transaction' : 'Add transaction'} className="dialog-overlay z-[110] bg-black/70" onClick={onClose}>
       <div className="panel-elevated w-full max-w-2xl rounded-3xl" onClick={(event) => event.stopPropagation()}>
         <div className="sticky top-0 flex items-center justify-between rounded-t-3xl border-b border-slate-800 bg-[var(--bg-surface)] p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-white">
-            {initialData ? 'Edit Transaction' : 'New Transaction'}
+          <h2 className="text-xl font-semibold text-white">
+            {initialData ? 'Edit transaction' : 'New transaction'}
           </h2>
           <button onClick={onClose} aria-label="Close transaction form" className="shrink-0 p-2 text-slate-400 hover:text-white transition-colors">
             <X className="w-6 h-6" />
@@ -194,7 +194,8 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                      });
                      setCustomCategory('');
                  }}
-                 className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${formData.type === t ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                 aria-pressed={formData.type === t}
+                 className={`flex-1 min-h-10 py-2 text-sm font-medium rounded-md transition-colors ${formData.type === t ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'}`}
                >
                  {t}
                </button>
@@ -218,7 +219,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 type="number"
                 step="0.01"
                 required
-                className="h-11 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white font-bold"
+                className="h-11 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white font-semibold"
                 value={formData.amount || ''}
                 onChange={e => setFormData({...formData, amount: parseFloat(e.target.value)})}
               />
@@ -236,7 +237,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                             value={formData.fromAccount}
                             onChange={e => setFormData({...formData, fromAccount: e.target.value})}
                         >
-                            <option value="">Select Account</option>
+                            <option value="">Choose account</option>
                             {/* Allow transfer from any account, or restrict to those with balance? Usually any. */}
                             {accounts.map(a => <option key={a.name} value={a.name}>{a.name} ({displayValue(a.currentBalance)})</option>)}
                         </select>
@@ -250,7 +251,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                             value={formData.toAccount}
                             onChange={e => setFormData({...formData, toAccount: e.target.value})}
                         >
-                             <option value="">Select Account</option>
+                             <option value="">Choose account</option>
                             {destAccounts.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
                         </select>
                     </div>
@@ -259,7 +260,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label className="block text-sm font-medium text-slate-400 mb-1">
-                            {formData.type === 'Expense' ? 'Pay With' : 'Deposit To'}
+                            {formData.type === 'Expense' ? 'Pay with' : 'Deposit to'}
                         </label>
                         <select
                             required
@@ -270,11 +271,11 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                                 else setFormData({...formData, toAccount: e.target.value});
                             }}
                         >
-                            <option value="">Select Account</option>
+                            <option value="">Choose account</option>
                             {availableAccounts.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
                         </select>
                         {formData.type === 'Expense' && availableAccounts.length === 0 && (
-                            <p className="text-[10px] text-rose-500 mt-1 leading-tight">No eligible source accounts.</p>
+                            <p className="text-xs text-rose-500 mt-1 leading-tight">No eligible source accounts.</p>
                         )}
                     </div>
                     <div>
@@ -285,7 +286,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                             value={formData.category}
                             onChange={e => setFormData({...formData, category: e.target.value})}
                         >
-                            <option value="">Select Category</option>
+                            <option value="">Choose category</option>
                             {currentCategories
                                 .filter(c => c && !['other', 'others', 'miscellaneous'].includes(c.toLowerCase())) 
                                 .map(cat => (
@@ -299,13 +300,13 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
 
              {/* Custom Category Input if "Other" is selected */}
              {formData.type !== 'Transfer' && formData.category === 'Other' && (
-                 <div className="animate-in fade-in slide-in-from-top-1 duration-200">
-                    <label className="block text-sm font-medium text-indigo-400 mb-1">Specify Category Name</label>
+                 <div className="motion-zoom-in">
+                    <label className="block text-sm font-medium text-indigo-400 mb-1">Category name</label>
                     <input
                         type="text"
                         required
                         autoFocus
-                        placeholder="Enter custom category..."
+                        placeholder="New category"
                         className="h-11 w-full rounded-lg border border-indigo-500/50 bg-slate-900 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         value={customCategory}
                         onChange={e => setCustomCategory(e.target.value)}
@@ -314,7 +315,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
              )}
 
              <div>
-                <label className="block text-sm font-medium text-slate-400 mb-1">Note (Optional)</label>
+                <label className="block text-sm font-medium text-slate-400 mb-1">Note (optional)</label>
                 <input
                     type="text"
                     className="h-11 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
@@ -327,12 +328,9 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`w-full font-semibold py-3 px-4 rounded-lg transition-colors flex justify-center items-center gap-2 text-white
-                ${formData.type === 'Expense' ? 'bg-rose-600 hover:bg-rose-700' : 
-                  formData.type === 'Income' ? 'bg-emerald-600 hover:bg-emerald-700' : 
-                  'bg-blue-600 hover:bg-blue-700'}`}
+            className="workspace-primary-action w-full"
           >
-            {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : (initialData ? 'Update Transaction' : 'Confirm Transaction')}
+            {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : (initialData ? 'Save changes' : 'Save transaction')}
           </button>
         </form>
       </div>

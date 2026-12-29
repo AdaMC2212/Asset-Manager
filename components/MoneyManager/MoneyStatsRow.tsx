@@ -10,7 +10,6 @@ interface MoneyStatsRowProps {
   outstanding: number;
   statement: number;
   balance: number;
-  isCustomDateMode: boolean;
   hideValues?: boolean;
   onOpenOutstandingDetails?: () => void;
   creditCardView: CreditCardSettlementScope;
@@ -18,7 +17,7 @@ interface MoneyStatsRowProps {
 }
 
 export const MoneyStatsRow: React.FC<MoneyStatsRowProps> = ({
-  income, expense, outstanding, statement, balance, isCustomDateMode, hideValues,
+  income, expense, outstanding, statement, balance, hideValues,
   onOpenOutstandingDetails, creditCardView, onChangeCreditCardView,
 }) => {
   const touchStart = useRef<number | null>(null);
@@ -28,14 +27,13 @@ export const MoneyStatsRow: React.FC<MoneyStatsRowProps> = ({
   return (
     <div className="workspace-metrics">
       {[
-        { label: 'Income', value: income, color: 'overview-positive' },
-        { label: 'Expenses', value: expense, color: 'overview-negative' },
+        { label: 'Income', value: income, color: '' },
+        { label: 'Paid expenses', value: expense, color: '' },
         { label: 'Net', value: balance, color: balance >= 0 ? 'overview-positive' : 'overview-negative' },
       ].map((metric) => (
         <div className="workspace-metric" key={metric.label}>
           <p className="workspace-metric-label">{metric.label}</p>
-          <div className={`workspace-metric-value ${metric.color}`}>{currency(metric.value)}</div>
-          <p className="workspace-metric-note">{isCustomDateMode ? 'Selected dates' : 'Selected month'}</p>
+          <div className={`workspace-metric-value ${hideValues ? '' : metric.color}`}>{currency(metric.value)}</div>
         </div>
       ))}
       <div className="workspace-metric"
@@ -52,7 +50,7 @@ export const MoneyStatsRow: React.FC<MoneyStatsRowProps> = ({
           aria-label={creditCardView === 'statement' ? 'View statement' : 'View cards'}
           onClick={() => { if (swiped.current) { swiped.current = false; return; } onOpenOutstandingDetails?.(); }}>
           <span className="workspace-metric-label">{creditCardView === 'statement' ? 'Statement' : 'Outstanding'} <ArrowUpRight size={14} /></span>
-          <span className="workspace-metric-value overview-negative">{currency(creditCardView === 'statement' ? statement : outstanding)}</span>
+          <span className="workspace-metric-value">{currency(creditCardView === 'statement' ? statement : outstanding)}</span>
         </button>
         <div className="money-card-scope" role="group" aria-label="Card balance scope">
           {(['outstanding', 'statement'] as const).map((scope) => <button

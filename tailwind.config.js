@@ -12,13 +12,13 @@ module.exports = {
         body: ['var(--font-body)', 'Manrope', 'sans-serif'],
         display: ['var(--font-body)', 'Manrope', 'sans-serif'],
       },
-      borderRadius: { xl: '6px', '2xl': '8px', '3xl': '8px' },
+      borderRadius: { xl: '8px', '2xl': '12px', '3xl': '16px' },
       colors: {
         slate: {
           100: '#f3f4f5', 200: '#dfe2e6', 300: '#c2c7ce',
-          400: '#a5adb8', 500: '#a5adb8', 600: '#737c88',
+          400: '#a5adb8', 500: '#99a2ae', 600: '#99a2ae',
           700: '#525962', 800: '#363a40', 850: '#292d32',
-          900: '#1f2226', 950: '#141618',
+          900: '#1c1f23', 950: '#141618',
         },
         indigo: { 300: '#9abaff', 400: '#7ca6ff', 500: '#5279ee', 600: '#4169e1', 700: '#365bd0' },
         emerald: { 300: '#6ed4a6', 400: '#6ed4a6' },

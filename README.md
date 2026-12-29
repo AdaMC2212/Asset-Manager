@@ -6,6 +6,7 @@ AssetManager is a Next.js + TypeScript web app for tracking investments, cash fl
 
 - Dark, purpose-led workspace with Overview, Money, Invest, and Funding
 - Money Activity, Accounts, and Auto-debits tabs with monthly cash flow and card balances
+- Spending by category in Overview and Money, with purchase and payment dates
 - Portfolio dashboard with holdings, allocation, and P/L insights
 - Cash flow tracking for MYR deposits and USD conversions
 - Money manager for account balances and transactions
@@ -16,6 +17,17 @@ The same dark theme is used for entry forms, card settlement, search, and accoun
 details. MYR money and USD investments remain separate; privacy hides amounts,
 rates, and chart proportions. The read-only `/demo` route previews every screen
 without modifying Google Sheets.
+
+## Spending by category
+
+Overview shows the four largest categories for the current month. Select **Show all** to see the rest. Each percentage uses the total across all categories. In Money, choose a month or filter by account and date range. The transaction type filter only affects Activity.
+
+- **Purchases** counts expenses on their purchase dates through today, including unpaid card charges.
+- **Paid** follows cash flow. It counts a card charge when settled and other expenses on their recorded dates. It uses the full selected period, including any future-dated expenses in that period.
+- Both views exclude income and transfers, including card repayments. **Net cash flow by category** in Money includes income.
+- Select a row to see the transactions behind the amount. Hiding values removes the ranking and chart as well as the amounts.
+
+The read-only demo uses the existing sample purchases dated to the current month, capped at today's date.
 
 ## Stack
 

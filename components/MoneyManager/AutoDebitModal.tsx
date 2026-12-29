@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Loader2, Repeat, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { addAutoDebitRule, updateAutoDebitRule } from '../../app/actions';
 import { MoneyAccount, RecurringDebitRule } from '../../types';
 import { localISODate } from '../../lib/dates';
@@ -127,15 +127,11 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label={initialRule ? 'Edit Auto-Debit Rule' : 'Add Auto-Debit Rule'} className="dialog-overlay z-[130] bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={initialRule ? 'Edit auto-debit rule' : 'Add auto-debit rule'} className="dialog-overlay z-[130] bg-black/70" onClick={onClose}>
       <div className="panel-elevated w-full max-w-2xl rounded-3xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-slate-800 p-6">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-cyan-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300">
-              <Repeat className="h-4 w-4" />
-              Monthly Auto-Debit
-            </div>
-            <h2 className="text-xl font-bold text-white">{initialRule ? 'Edit Auto-Debit Rule' : 'Add Auto-Debit Rule'}</h2>
+            <h2 className="text-xl font-semibold text-white">{initialRule ? 'Edit auto-debit rule' : 'Add auto-debit rule'}</h2>
           </div>
           <button onClick={onClose} aria-label="Close auto-debit form" className="shrink-0 p-2 text-slate-400 transition-colors hover:text-white">
             <X className="h-6 w-6" />
@@ -184,7 +180,7 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-400">Pay With</label>
+              <label className="mb-1 block text-sm font-medium text-slate-400">Pay with</label>
               <select
                 required
                 className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
@@ -201,7 +197,7 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-400">Start Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-400">Start date</label>
               <input
                 type="date"
                 required
@@ -212,7 +208,7 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-400">Day of Month</label>
+              <label className="mb-1 block text-sm font-medium text-slate-400">Day of month</label>
               <input
                 type="number"
                 min={1}
@@ -225,7 +221,7 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-400">End Date (Optional)</label>
+              <label className="mb-1 block text-sm font-medium text-slate-400">End date (optional)</label>
               <input
                 type="date"
                 className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
@@ -247,7 +243,7 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-400">Notes (Optional)</label>
+            <label className="mb-1 block text-sm font-medium text-slate-400">Notes (optional)</label>
             <textarea
               rows={3}
               className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-white"
@@ -256,16 +252,16 @@ export const AutoDebitModal: React.FC<AutoDebitModalProps> = ({
             />
           </div>
 
-          <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm text-cyan-100">
-            This will create one transaction each month on the selected calendar day. Credit card rules will go to outstanding first; other accounts count as expenses immediately.
+          <div className="rounded-2xl border border-white/10 bg-slate-950 p-4 text-sm text-slate-300">
+            This rule records a monthly expense. Card purchases appear immediately and count toward cash flow when paid.
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-cyan-500"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-indigo-700"
           >
-            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : initialRule ? 'Save Rule' : 'Create Rule'}
+            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : initialRule ? 'Save rule' : 'Create rule'}
           </button>
         </form>
       </div>

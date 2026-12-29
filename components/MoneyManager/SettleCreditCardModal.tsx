@@ -90,12 +90,12 @@ export const SettleCreditCardModal: React.FC<SettleCreditCardModalProps> = ({
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label="Settle Credit Card Bill" className="dialog-overlay z-[120] bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Record card payment" className="dialog-overlay z-[120] bg-black/70" onClick={onClose}>
       <div className="panel-elevated w-full max-w-lg rounded-3xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-slate-800 p-6">
           <div>
-            <h2 className="text-xl font-bold text-white">Settle Credit Card Bill</h2>
-            <p className="mt-1 text-sm text-slate-400">Choose whether to pay the current statement or the full outstanding balance for {cardAccount.name}.</p>
+            <h2 className="text-xl font-semibold text-white">Record card payment</h2>
+            <p className="mt-1 text-sm text-slate-400">Record a payment you made to {cardAccount.name}. This does not send money to your bank.</p>
           </div>
           <button onClick={onClose} aria-label="Close settlement form" className="shrink-0 p-2 text-slate-400 transition-colors hover:text-white">
             <X className="h-6 w-6" />
@@ -104,7 +104,7 @@ export const SettleCreditCardModal: React.FC<SettleCreditCardModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-400">Settlement Type</label>
+            <label className="mb-2 block text-sm font-medium text-slate-400">Payment amount</label>
             <div className="grid grid-cols-2 gap-2">
               {([
                 ['statement', 'Statement balance', statementAmount],
@@ -131,7 +131,7 @@ export const SettleCreditCardModal: React.FC<SettleCreditCardModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-400">Settled On</label>
+            <label className="mb-1 block text-sm font-medium text-slate-400">Payment date</label>
             <input
               type="date"
               required
@@ -142,7 +142,7 @@ export const SettleCreditCardModal: React.FC<SettleCreditCardModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-400">Paid From</label>
+            <label className="mb-1 block text-sm font-medium text-slate-400">Paid from</label>
             <select
               required
               value={payingAccount}
@@ -158,16 +158,16 @@ export const SettleCreditCardModal: React.FC<SettleCreditCardModalProps> = ({
             </select>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-100">
-            This will mark {settlementScope === 'statement' ? `charges billed on or before ${closeDateLabel || 'the statement close date'}` : 'all unpaid charges'} on {cardAccount.name} as settled and record one payment transfer from the selected paying account for RM {selectedAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}. Your expense totals still come from the original card charges, so this payment record is not counted as a second expense.
+          <div className="rounded-2xl border border-white/10 bg-slate-950 p-4 text-sm text-slate-300">
+            Record RM {selectedAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} for {settlementScope === 'statement' ? 'billed charges' : 'all unpaid charges'} on {cardAccount.name}. The payment is saved as a transfer so each expense counts once.
           </div>
 
           <button
             type="submit"
             disabled={isDisabled}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
           >
-            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : selectedAmount <= 0 ? 'No Balance To Settle' : 'Confirm Settlement'}
+            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : selectedAmount <= 0 ? 'No balance to record' : 'Record payment'}
           </button>
         </form>
       </div>

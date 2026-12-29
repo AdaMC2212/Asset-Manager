@@ -17,7 +17,7 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({ data, hideValues }
   return (
   <section className="workspace-section">
     <div className="workspace-section-heading">
-      <h2>Active Holdings</h2><span>{data ? `${data.holdings.length} assets / USD` : 'Unavailable'}</span>
+      <h2>Active holdings</h2><span>{data ? `${data.holdings.length} ${data.holdings.length === 1 ? 'asset' : 'assets'} · USD` : 'Unavailable'}</span>
     </div>
     <div className="workspace-table-scroll">
       <table className="workspace-table holdings-table">
@@ -44,18 +44,18 @@ export const HoldingsTable: React.FC<HoldingsTableProps> = ({ data, hideValues }
                   <small>{holding.sector}</small>
                 </div>
               </div></td>
-              <td className="numeric holding-price">{currency(holding.currentPrice)}</td>
+              <td className="numeric holding-price">{currency(holding.currentPrice, hideValues)}</td>
               <td className="numeric holding-quantity">{hideValues ? '****' : holding.quantity.toLocaleString(undefined, { maximumFractionDigits: 3 })}</td>
               <td className="numeric"><strong>{currency(holding.currentValue, hideValues)}</strong></td>
-              <td className={`numeric ${holding.unrealizedPL >= 0 ? 'overview-positive' : 'overview-negative'}`}>
+              <td className={`numeric ${hideValues ? '' : holding.unrealizedPL >= 0 ? 'overview-positive' : 'overview-negative'}`}>
                 {holding.unrealizedPL >= 0 && !hideValues ? '+' : ''}{currency(holding.unrealizedPL, hideValues)}
-                <small>{hideValues ? '****' : `${holding.unrealizedPL >= 0 ? '+' : ''}${holding.unrealizedPLPercent.toFixed(2)}%`}</small>
+                <small>{hideValues ? '****' : `${hideValues ? '' : holding.unrealizedPL >= 0 ? '+' : ''}${holding.unrealizedPLPercent.toFixed(2)}%`}</small>
               </td>
               <td className="numeric holding-weight">{hideValues ? '****' : `${holding.allocation.toFixed(1)}%`}</td>
             </tr>
             {expanded === holding.ticker ? <tr><td colSpan={6}>
               <dl className="holding-details">
-                <div><dt>Current price</dt><dd>{currency(holding.currentPrice)}</dd></div>
+                <div><dt>Current price</dt><dd>{currency(holding.currentPrice, hideValues)}</dd></div>
                 <div><dt>Quantity</dt><dd>{hideValues ? '****' : holding.quantity.toLocaleString(undefined, { maximumFractionDigits: 3 })}</dd></div>
                 <div><dt>Average cost</dt><dd>{currency(holding.avgCost, hideValues)}</dd></div>
                 <div><dt>Cost basis</dt><dd>{currency(holding.totalCost, hideValues)}</dd></div>

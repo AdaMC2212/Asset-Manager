@@ -289,3 +289,16 @@ test('local default dates and historical account eligibility', () => {
   assert.equal(getExpenseAccounts(accounts).length, 2);
   assert.equal(getExpenseAccounts(accounts, 'Legacy').length, 3);
 });
+
+test('the read-only demo includes category purchases for the current month', async () => {
+  const { getSpending } = require('../lib/spending.ts');
+  const data = await actions.getMoneyManagerData(true);
+  const period = { month: localISODate().slice(0, 7) };
+  const purchases = getSpending(data.transactions, period, 'purchase');
+  const paid = getSpending(data.transactions, period, 'paid');
+  assert.equal(purchases.categories[0].name, 'Fashion');
+  assert.equal(purchases.categories.find(c => c.name === 'Food').amount, 40.50);
+  assert.equal(paid.total, 909.50);
+  assert.equal(purchases.total, 1044.40);
+  assert.equal(sheets.calls.length, 0);
+});

@@ -2,11 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, Lock, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Lock } from 'lucide-react';
 import { AddTradeModal } from '../components/AddTradeModal';
 import { CommandPalette } from '../components/CommandPalette';
 import { AppWorkspace } from '../components/layout/AppWorkspace';
-import { DecryptedText } from '../components/ui/DecryptedText';
 import { getCashFlowData, getMoneyManagerData, getPortfolioData, checkDatabaseStatus } from './actions';
 import { CashFlowSummary, MoneyManagerData, PortfolioSummary } from '../types';
 import { AppModule, CommandSearchItem, InvestmentTab, QuickActionType } from '../types/ui';
@@ -35,21 +34,17 @@ const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
       <div className="panel-elevated relative w-full max-w-md overflow-hidden rounded-3xl p-8 sm:p-10">
 
         <div className="relative z-10">
-          <div className="mb-8 flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl border border-[var(--border-soft)] bg-white/5 p-4">
-              <ShieldCheck className="h-9 w-9 text-[var(--accent-primary)]" />
-            </div>
-            <h1 className="font-display text-3xl text-[var(--text-primary)]">
-              <DecryptedText text="AssetManager" speed={45} className="text-[var(--text-primary)]" />
-            </h1>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">Secure vault access for your financial workspace.</p>
+          <div className="mb-6">
+            <h1 className="text-2xl font-semibold">AssetManager</h1>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">Enter your PIN to unlock this workspace</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Access PIN</label>
+              <label htmlFor="workspace-pin" className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">PIN</label>
               <div className="relative">
                 <input
+                  id="workspace-pin"
                   type="password"
                   inputMode={/^\d+$/.test(process.env.NEXT_PUBLIC_APP_PASSWORD || 'admin') ? 'numeric' : 'text'}
                   autoComplete="current-password"
@@ -58,7 +53,7 @@ const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
                     setPin(event.target.value);
                     setError(false);
                   }}
-                  className="focus-ring w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-base)] px-4 py-3 text-center text-2xl tracking-[0.45em] text-[var(--text-primary)] placeholder:tracking-normal"
+                  className="focus-ring w-full rounded-lg border border-[var(--border-soft)] bg-[var(--bg-base)] px-4 py-3 text-center text-xl tracking-[0.2em] text-[var(--text-primary)] placeholder:tracking-normal"
                   placeholder="****"
                   autoFocus
                 />
@@ -75,9 +70,9 @@ const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
 
             <button
               type="submit"
-              className="focus-ring w-full rounded-2xl bg-[var(--accent-primary)] px-4 py-3.5 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition hover:bg-[var(--accent-secondary)]"
+              className="focus-ring w-full rounded-lg bg-[var(--accent-primary)] px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition hover:bg-[var(--accent-secondary)]"
             >
-              Unlock Workspace
+              Unlock workspace
             </button>
           </form>
 
@@ -86,7 +81,7 @@ const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
               href="/demo"
               className="focus-ring inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
             >
-              View Demo Workspace
+              Explore sample data
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

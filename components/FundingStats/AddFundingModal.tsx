@@ -105,10 +105,10 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label="Add Cash Flow" className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Add cash flow" className="dialog-overlay z-[110] bg-black/70" onClick={onClose}>
       <div className="panel-elevated w-full max-w-xl rounded-3xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex justify-between items-center p-6 border-b border-slate-800">
-          <h2 className="text-xl font-bold text-white">Add Cash Flow</h2>
+          <h2 className="text-xl font-semibold text-white">Add cash flow</h2>
           <button onClick={onClose} aria-label="Close cash flow form" className="shrink-0 p-2 text-slate-400 hover:text-white transition-colors">
             <X className="w-6 h-6" />
           </button>
@@ -149,7 +149,7 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
                             step="0.01"
                             required
                             placeholder="e.g. 1000"
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white font-bold"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white font-semibold"
                             value={depositData.amount}
                             onChange={e => setDepositData({...depositData, amount: e.target.value})}
                         />
@@ -179,7 +179,7 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-slate-400 mb-1">MYR In</label>
+                            <label className="block text-sm font-medium text-slate-400 mb-1">MYR amount</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -190,7 +190,7 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-slate-400 mb-1">USD Out</label>
+                            <label className="block text-sm font-medium text-slate-400 mb-1">USD amount</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -202,7 +202,7 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
                         </div>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-400 mb-1">Exchange Rate (MYR/USD)</label>
+                        <label className="block text-sm font-medium text-slate-400 mb-1">Exchange rate (MYR/USD)</label>
                         <input
                             type="number"
                             step="0.00001"
@@ -221,7 +221,7 @@ export const AddFundingModal: React.FC<AddFundingModalProps> = ({ isOpen, onClos
                 disabled={isSubmitting}
                 className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-600/50 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex justify-center items-center gap-2 mt-4"
             >
-                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirm Transaction'}
+                {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Save transaction'}
             </button>
         </form>
       </div>

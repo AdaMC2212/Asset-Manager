@@ -27,7 +27,7 @@ export const TotalBalanceCard: React.FC<TotalBalanceCardProps> = ({ totalBalance
     <>
       <section className="money-balance">
         <button type="button" className="text-left focus-ring" onClick={() => setIsModalOpen(true)}>
-          <span className="workspace-metric-label">Total Balance <ArrowUpRight size={14} /></span>
+          <span className="workspace-metric-label">Total balance <ArrowUpRight size={14} /></span>
           <span className="workspace-metric-value">{hideValues ? 'RM ****' : `RM ${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</span>
         </button>
         <div className="money-balance-actions">
@@ -40,10 +40,10 @@ export const TotalBalanceCard: React.FC<TotalBalanceCardProps> = ({ totalBalance
         </div>
       </section>
       {isModalOpen ? <ModalPortal>
-        <div role="dialog" aria-modal="true" aria-label="Wallet Snapshot" className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}>
+        <div role="dialog" aria-modal="true" aria-label="Wallet snapshot" className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}>
           <div className="panel-elevated w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-[var(--border-soft)] px-6 py-4">
-              <h2>Wallet Snapshot</h2>
+              <h2>Wallet snapshot</h2>
               <button type="button" aria-label="Close wallet snapshot" onClick={() => setIsModalOpen(false)} className="workspace-icon-button"><X size={20} /></button>
             </div>
             <div className="px-6 pb-6"><AccountList accounts={accounts} hideValues={hideValues} /></div>

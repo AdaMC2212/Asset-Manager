@@ -107,14 +107,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-4 backdrop-blur-sm sm:pt-[12vh]">
+    <div role="dialog" aria-modal="true" aria-label="Search" className="command-palette fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-4 backdrop-blur-sm sm:pt-[12vh]">
       <div className="panel-elevated motion-zoom-in w-full max-w-2xl overflow-hidden rounded-3xl">
         <div className="flex items-center border-b border-[var(--border-soft)] px-4 py-3">
           <Search className="mr-3 h-5 w-5 text-[var(--text-muted)]" />
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search modules, assets, and actions..."
+            placeholder="Search" aria-label="Search pages, actions and assets"
             className="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -148,11 +148,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[var(--text-muted)]">No command found for &quot;{query}&quot;.</div>
+            <div className="p-10 text-center text-sm text-[var(--text-muted)]">No results for “{query}”</div>
           ) : (
             Array.from(groupedRows.entries()).map(([groupLabel, items]) => (
               <div key={groupLabel} className="mb-2">
-                <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">{groupLabel}</p>
+                <p className="px-3 py-2 text-xs font-medium text-[var(--text-muted)]">{groupLabel}</p>
                 <div className="space-y-1">
                   {items.map((item) => {
                     const itemIndex = filtered.findIndex((row) => row.id === item.id);
@@ -166,13 +166,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           isActive ? 'bg-white/10' : 'hover:bg-white/5'
                         }`}
                       >
-                        <div className="rounded-lg border border-[var(--border-soft)] bg-black/20 p-2 text-[var(--text-secondary)]">{getIcon(item)}</div>
+                        <div className="p-1 text-[var(--text-secondary)]">{getIcon(item)}</div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
-                          <p className="truncate text-xs text-[var(--text-muted)]">
-                            {item.type.toUpperCase()}
-                            {item.module ? ` in ${item.module}` : ''}
-                          </p>
+                          {item.type === 'asset' && <p className="truncate text-xs text-[var(--text-muted)]">{item.keywords?.filter(Boolean).join(' · ')}</p>}
                         </div>
                         <ArrowRight className="h-4 w-4 text-[var(--text-muted)]" />
                       </button>

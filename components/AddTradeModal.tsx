@@ -174,11 +174,11 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
 
   return (
     <ModalPortal>
-    <div role="dialog" aria-modal="true" aria-label="Add Trade" className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label="Add trade" className="dialog-overlay z-[110] bg-black/70" onClick={onClose}>
       <div className="panel-elevated motion-zoom-in w-full max-w-2xl rounded-3xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[var(--border-soft)] px-6 py-5">
           <div>
-            <h2 className="font-display text-2xl text-[var(--text-primary)]">Add Trade</h2>
+            <h2 className="font-display text-2xl text-[var(--text-primary)]">Add trade</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close trade form" className="focus-ring shrink-0 rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-white/5 hover:text-[var(--text-primary)]">
             <X className="h-5 w-5" />
@@ -188,7 +188,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Date</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Date</label>
               <input
                 type="date"
                 required
@@ -198,7 +198,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Action</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Action</label>
               <select
                 className="focus-ring w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 value={formData.action}
@@ -212,7 +212,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Ticker</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Ticker</label>
               <input
                 type="text"
                 required
@@ -223,7 +223,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Sector</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Sector</label>
               <select
                 className="focus-ring w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 value={formData.sector}
@@ -247,7 +247,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Quantity</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Quantity</label>
               <input
                 type="number"
                 step="0.0001"
@@ -258,7 +258,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Price (USD)</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Price (USD)</label>
               <input
                 type="number"
                 step="0.01"
@@ -269,7 +269,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Fees (USD)</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">Fees (USD)</label>
               <input
                 type="number"
                 step="0.01"
@@ -292,7 +292,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({ isOpen, onClose, o
                   Saving trade...
                 </>
               ) : (
-                'Confirm Trade'
+                'Save trade'
               )}
             </button>
           </div>

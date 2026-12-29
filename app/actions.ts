@@ -60,7 +60,7 @@ const MOCK_MONEY_DATA = {
     transactions: [
         { id: '1', date: '2024-03-24', type: 'Expense', category: 'Food', amount: 25.50, fromAccount: 'TnG eWallet', note: 'Lunch' },
         { id: '2', date: '2024-03-23', type: 'Expense', category: 'Transport', amount: 50.00, fromAccount: 'Maybank', note: 'Petrol' },
-        { id: '3', date: '2024-03-22', type: 'Income', category: 'Salary', amount: 5500.00, toAccount: 'Maybank', note: 'March Salary' },
+        { id: '3', date: '2024-03-22', type: 'Income', category: 'Salary', amount: 5500.00, toAccount: 'Maybank', note: 'Salary' },
         { id: '4', date: '2024-03-21', type: 'Expense', category: 'Utilities', amount: 180.00, fromAccount: 'Maybank Debit', note: 'Electric Bill' },
         { id: '5', date: '2024-03-20', type: 'Expense', category: 'Fashion', amount: 299.00, fromAccount: 'GXBank', note: 'Uniqlo Haul' },
         { id: '6', date: '2024-03-19', type: 'Expense', category: 'Food', amount: 15.00, fromAccount: 'Cash', note: 'Hawker Stall' },
@@ -720,8 +720,13 @@ export async function getMoneyManagerData(forceDemo: boolean = false): Promise<M
   // DEMO MODE CHECK
   if (isReadOnlyRequest(forceDemo)) {
       const accs = MOCK_MONEY_DATA.accounts as MoneyAccount[];
-      const txsRaw = MOCK_MONEY_DATA.transactions;
-      const transactions = txsRaw.map((t) => ({ ...t, type: t.type as any })) as MoneyTransaction[];
+      // Keep the read-only example month visible as the calendar advances.
+      const today = localISODate();
+      const sampleDate = (date: string) => today.slice(0, 8) + [date.slice(8), today.slice(8)].sort()[0];
+      const transactions = MOCK_MONEY_DATA.transactions.map(t => ({
+        ...t, date: sampleDate(t.date), settledAt: t.settledAt && sampleDate(t.settledAt),
+      })) as MoneyTransaction[];
+      transactions.sort((a, b) => b.date.localeCompare(a.date));
       
       const totalBalance = accs.reduce((sum, a) => sum + a.currentBalance, 0);
       const creditCardAccounts = accs.filter(acc => isCreditCardCategory(acc.category));

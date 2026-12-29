@@ -41,7 +41,7 @@ const checkOverlay = async (page, viewport) => {
 
 const search = async (page, query) => {
   await page.getByRole('button', { name: /^Search/ }).click();
-  await page.getByPlaceholder('Search modules, assets, and actions...').fill(query);
+  await page.getByPlaceholder('Search').fill(query);
   await page.getByRole('dialog', { name: 'Search' }).getByRole('button').filter({ hasText: query }).first().click();
 };
 
@@ -123,11 +123,11 @@ async function main() {
         await close.scrollIntoViewIfNeeded();
         await visibleBox(close, viewport);
         await close.click();
-        await page.getByRole('button', { name: 'Unlock Workspace' }).waitFor();
+        await page.getByRole('button', { name: 'Unlock workspace' }).waitFor();
       }
 
       await page.locator('input[type="password"]').fill('ui-test');
-      await page.getByRole('button', { name: 'Unlock Workspace' }).click();
+      await page.getByRole('button', { name: 'Unlock workspace' }).click();
       await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Money', exact: true }).click();
       await page.getByRole('button', { name: 'View cards' }).click();
       let dialog = await checkOverlay(page, viewport);
@@ -135,14 +135,14 @@ async function main() {
         await page.screenshot({ path: path.join(output, 'cards-mobile.png') });
       }
       await dialog.getByRole('button', { name: 'Close card details' }).click();
-      await page.getByText('Total Balance', { exact: true }).click();
+      await page.getByText('Total balance', { exact: true }).click();
       dialog = await checkOverlay(page, viewport);
       await dialog.getByRole('button', { name: 'Close wallet snapshot' }).click();
 
       await page.getByRole('tab', { name: 'Accounts', exact: true }).click();
       assert.match(await page.getByRole('tabpanel').innerText(), /Bank/);
       await page.getByRole('tab', { name: 'Auto-debits', exact: true }).click();
-      await page.getByRole('button', { name: 'Add Rule', exact: true }).click();
+      await page.getByRole('button', { name: 'Add rule', exact: true }).click();
       await checkOverlay(page, viewport);
       await page.getByRole('button', { name: 'Close auto-debit form' }).click();
       await page.getByRole('tab', { name: 'Activity', exact: true }).click();
@@ -159,7 +159,7 @@ async function main() {
       else await edit.click();
       await checkOverlay(page, viewport);
       await page.getByRole('button', { name: 'Close transaction form' }).click();
-      await page.getByRole('button', { name: /View All 3 Records/ }).click();
+      await page.getByRole('button', { name: /View all 3 records/ }).click();
       dialog = await checkOverlay(page, viewport);
       await dialog.getByRole('button', { name: 'Edit transaction', exact: true }).first().click();
       await page.getByRole('button', { name: 'Close transaction form' }).click();
@@ -170,12 +170,12 @@ async function main() {
 
       await search(page, 'Cash Flow');
       await page.getByRole('heading', { level: 1, name: /Funding/ }).waitFor();
-      const converted = page.locator('.workspace-metric').filter({ has: page.getByText('Net Converted USD', { exact: true }) });
+      const converted = page.locator('.workspace-metric').filter({ has: page.getByText('Net converted · USD', { exact: true }) });
       assert.match(await converted.innerText(), /\$7,000\.00/);
-      assert.match(await page.locator('.workspace-metric').filter({ has: page.getByText('Available cash USD', { exact: true }) }).innerText(), /\$5,000\.00/);
-      await page.getByRole('heading', { name: 'Deposit / Withdrawal History (MYR)' }).waitFor();
+      assert.match(await page.locator('.workspace-metric').filter({ has: page.getByText('Available cash · USD', { exact: true }) }).innerText(), /\$5,000\.00/);
+      await page.getByRole('heading', { name: 'Deposits and withdrawals · MYR' }).waitFor();
       await page.getByRole('tab', { name: 'Conversions', exact: true }).click();
-      await page.getByRole('heading', { name: 'USD Conversions', exact: true }).waitFor();
+      await page.getByRole('heading', { name: 'USD conversions', exact: true }).waitFor();
       await page.getByRole('button', { name: 'Add cash flow', exact: true }).click();
       await checkOverlay(page, viewport);
       await page.getByRole('button', { name: 'Close cash flow form' }).click();
@@ -185,14 +185,14 @@ async function main() {
         await page.screenshot({ path: path.join(output, `funding-${viewport.width}.png`), fullPage: true });
       }
       await search(page, 'AAPL');
-      await page.getByRole('heading', { name: 'Active Holdings' }).waitFor();
+      await page.getByRole('heading', { name: 'Active holdings' }).waitFor();
       await page.getByRole('button', { name: 'AAPL holding details', exact: true }).click();
       assert.match(await page.locator('.holding-details').innerText(), /Current price.*\n.*\$250\.00/s);
       assert.match(await page.locator('.holding-details').innerText(), /Average cost/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Holding details fit viewport');
       await page.getByRole('button', { name: 'Hide values', exact: true }).click();
       assert.doesNotMatch(await page.locator('.holding-details').innerText(), /\$200\.00|\$2,000|33\.3%/);
-      const allocation = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Allocation Mix' }) });
+      const allocation = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Allocation mix' }) });
       assert.doesNotMatch(await allocation.innerText(), /\$5,000|\$2,500|\d+\.\d+%/);
       assert.equal(await allocation.locator('.workspace-allocation-bar').count(), 0, 'Privacy also removes allocation proportions');
       const story = page.locator('.workspace-concentration');
