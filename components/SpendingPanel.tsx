@@ -2,15 +2,12 @@
 
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import type { SpendingBasis, SpendingCategory, getSpending } from '../lib/spending';
+import type { SpendingCategory, getSpending } from '../lib/spending';
 
 interface SpendingProps {
-  spending: ReturnType<typeof getSpending> | null;
-  basis: SpendingBasis;
-  onChangeBasis: (value: SpendingBasis) => void;
+  spending: ReturnType<typeof getSpending>;
   onSelect: (name: string) => void;
   hideValues?: boolean;
-  overview?: boolean;
   periodLabel: string;
 }
 
@@ -44,52 +41,66 @@ function SpendingChart({ categories }: { categories: SpendingCategory[] }) {
   );
 }
 
-export function SpendingPanel({ spending, basis, onChangeBasis, onSelect, hideValues, overview, periodLabel }: SpendingProps) {
-  const [expanded, setExpanded] = useState(false);
-  const categories = spending?.categories ?? [];
-  const limit = colors.length;
-  const shown = expanded || !overview ? categories : categories.slice(0, limit);
-  const description = basis === 'purchase' ? 'Includes unpaid card purchases' : 'Expenses by payment date';
+function PaymentBreakdown({ spending }: Pick<SpendingProps, 'spending'>) {
+  const { unpaid, paidLater, earlierPurchases, futureExpenses, moneyOut } = spending;
+  const adjustments = [
+    { label: 'Unpaid card purchases', value: -unpaid },
+    { label: 'Card purchases paid later', value: -paidLater },
+    { label: 'Payments for earlier purchases', value: earlierPurchases },
+    { label: 'Future-dated expenses', value: futureExpenses },
+  ].filter(row => row.value !== 0);
+  if (!adjustments.length) return null;
+
   return (
-    <section className={overview ? 'spending spending-feature' : 'spending'} aria-label="Spending by category">
-      <div className="spending-heading">
-        <h2>Spending by category</h2>
-        <div className="spending-switch" role="group" aria-label="When to count spending">
-          <button type="button" aria-pressed={basis === 'purchase'} onClick={() => onChangeBasis('purchase')}>Purchases</button>
-          <button type="button" aria-pressed={basis === 'paid'} onClick={() => onChangeBasis('paid')}>Paid</button>
+    <dl className="payment-breakdown" aria-label="How spending adds up to money out">
+      {adjustments.map(({ label, value }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value < 0 ? '−' : '+'} RM {money.format(Math.abs(value))}</dd>
         </div>
-      </div>
-      {!spending ? <p className="spending-message" role="status">Spending data unavailable</p>
-        : hideValues ? <p className="spending-message">Spending and category rankings hidden</p>
-        : <>
+      ))}
+      <div><dt>Money out</dt><dd>RM {money.format(moneyOut)}</dd></div>
+    </dl>
+  );
+}
+
+export function SpendingPanel({ spending, onSelect, hideValues, periodLabel }: SpendingProps) {
+  const [expanded, setExpanded] = useState(false);
+  const { categories } = spending;
+  const limit = colors.length;
+  const shown = expanded ? categories : categories.slice(0, limit);
+  return (
+    <section className="spending" aria-label="Spending by category">
+      <h2>Spending by category</h2>
+      {hideValues ? <p className="spending-message">Spending and category rankings hidden</p> : (
+        <>
           <div className="spending-summary">
             <strong>RM {money.format(spending.total)}</strong>
-            {overview && categories.length > limit &&
+            {categories.length > limit &&
               <button type="button" aria-expanded={expanded} className="spending-expand" onClick={() => setExpanded(!expanded)}>
                 {expanded ? 'Show top ' + limit : 'Show all ' + categories.length}
               </button>}
-            <span>{periodLabel} · {description}</span>
+            <span>By purchase date · {periodLabel}</span>
           </div>
+          <PaymentBreakdown spending={spending} />
           {categories.length > 0 && spending.total > 0 ? (
             <div className="spending-body">
-              {overview && <SpendingChart categories={categories} />}
+              <SpendingChart categories={categories} />
               <div className="spending-list">
                 {shown.map((category, index) => (
                   <button key={category.name} type="button" className="spending-row" onClick={() => onSelect(category.name)}>
-                    {overview && <i style={{ background: colors[index] ?? remainder }} />}
+                    <i style={{ background: colors[index] ?? remainder }} />
                     <span className="spending-name">{category.name}</span>
                     <strong>RM {money.format(category.amount)}</strong>
                     <span className="spending-share">{shareText(category.share)}</span>
                     <ChevronRight aria-hidden="true" />
-                    {!overview && <span aria-hidden="true" className="spending-track">
-                      <i style={{ width: Math.max(0, category.share * 100) + '%' }} />
-                    </span>}
                   </button>
                 ))}
               </div>
             </div>
-          ) : <p className="spending-message">{basis === 'purchase' ? 'No purchases recorded for this period' : 'No paid expenses for this period'}</p>}
-        </>}
+          ) : <p className="spending-message">No purchases recorded for this period</p>}
+        </>
+      )}
     </section>
   );
 }

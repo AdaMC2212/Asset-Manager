@@ -26,6 +26,7 @@ interface MoneyActivityListProps {
   onToggleFilters: () => void;
   onSetFilters: (filters: MoneyFilters) => void;
   onClearFilters: () => void;
+  onAllDates?: () => void;
   onEdit: (tx: MoneyTransaction) => void;
   onDelete: (tx: MoneyTransaction) => void;
   onViewAll: () => void;
@@ -43,6 +44,7 @@ export const MoneyActivityList: React.FC<MoneyActivityListProps> = ({
   onToggleFilters,
   onSetFilters,
   onClearFilters,
+  onAllDates,
   onEdit,
   onDelete,
   onViewAll,
@@ -87,7 +89,10 @@ export const MoneyActivityList: React.FC<MoneyActivityListProps> = ({
 
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="mb-2 block text-xs text-slate-400">Date range</label>
+              <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+                <span>Date range</span>
+                {onAllDates && <button type="button" className="workspace-text-button" onClick={onAllDates}>All dates</button>}
+              </div>
               <div className="flex gap-2">
                 <input
                   type="date"
@@ -154,9 +159,9 @@ export const MoneyActivityList: React.FC<MoneyActivityListProps> = ({
               ? { label: 'Payment', className: 'bg-cyan-500/10 text-slate-200' }
               : null,
             tx.isCardCharge && tx.settlementStatus === 'Settled'
-              ? { label: 'Settled', className: 'bg-emerald-500/10 text-emerald-300' }
+              ? { label: 'Paid', className: 'bg-emerald-500/10 text-emerald-300' }
               : tx.isCardCharge
-                ? { label: 'Charged', className: 'bg-amber-500/10 text-amber-300' }
+                ? { label: 'Unpaid', className: 'bg-amber-500/10 text-amber-300' }
                 : null
           ].filter(Boolean) as Array<{ label: string; className: string }>;
           return (

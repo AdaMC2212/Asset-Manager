@@ -1,36 +1,28 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Beaker } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { AllocationChart } from '../AllocationChart';
-import { FundingStats } from '../FundingStats';
 import { HoldingsTable } from '../HoldingsTable';
 import { MoneyManager } from '../MoneyManager';
-import { Overview } from '../Overview';
-import { AddMoneyModal } from '../MoneyManager/AddMoneyModal';
-import { AddFundingModal } from '../FundingStats/AddFundingModal';
-import { useReadOnly } from '../WorkspaceMode';
 import { SummaryCards } from '../SummaryCards';
 import { TotalBalanceCard } from '../TotalBalanceCard';
 import { CardSkeleton, TableSkeleton } from '../ui/Skeleton';
-import { CashFlowSummary, MoneyManagerData, PortfolioSummary } from '../../types';
-import { AppModule, AppShellViewState, InvestmentTab, MoneyViewRequest } from '../../types/ui';
+import { MoneyManagerData, PortfolioSummary } from '../../types';
+import { AppModule } from '../../types/ui';
 import { AppShell } from './AppShell';
 
 interface AppWorkspaceProps {
   isDemo?: boolean;
   data: PortfolioSummary | null;
-  cashFlowData: CashFlowSummary | null;
   moneyData: MoneyManagerData | null;
   loading: boolean;
   error: string | null;
   activeModule: AppModule;
-  activeInvTab: InvestmentTab;
   hideBalance: boolean;
   hideInvestments: boolean;
   onSelectModule: (module: AppModule) => void;
-  onSelectInvTab: (tab: InvestmentTab) => void;
   onToggleHideBalance: () => void;
   onToggleHideInvestments: () => void;
   onOpenSearch: () => void;
@@ -44,16 +36,13 @@ interface AppWorkspaceProps {
 export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
   isDemo,
   data,
-  cashFlowData,
   moneyData,
   loading,
   error,
   activeModule,
-  activeInvTab,
   hideBalance,
   hideInvestments,
   onSelectModule,
-  onSelectInvTab,
   onToggleHideBalance,
   onToggleHideInvestments,
   onOpenSearch,
@@ -63,25 +52,7 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
   onAddTransactionHandled,
   lastSyncedAt,
 }) => {
-  const readOnly = useReadOnly();
-  const [overviewAddOpen, setOverviewAddOpen] = useState(false);
-  const [fundingAddOpen, setFundingAddOpen] = useState(false);
-  const [moneyViewRequest, setMoneyViewRequest] = useState<MoneyViewRequest | null>(null);
-  const handleMoneyViewHandled = useCallback(() => setMoneyViewRequest(null), []);
   const addTransactionHandlerRef = useRef<(() => void) | null>(null);
-  const openMoney = (request?: MoneyViewRequest) => {
-    setMoneyViewRequest(request ?? null);
-    onSelectModule('manager');
-  };
-  const openOverviewAdd = () => {
-    if (!readOnly && moneyData) setOverviewAddOpen(true);
-  };
-  useEffect(() => {
-    if (activeModule !== 'overview') setOverviewAddOpen(false);
-    if (activeModule !== 'manager') setMoneyViewRequest(null);
-    if (activeModule !== 'investment' || activeInvTab !== 'funding') setFundingAddOpen(false);
-  }, [activeModule, activeInvTab]);
-
   const registerAddHandler = useCallback((handler: (() => void) | null) => {
     addTransactionHandlerRef.current = handler;
     // A search command can arrive before MoneyManager has mounted or loaded.
@@ -91,55 +62,12 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
     }
   }, [addTransactionRequested, isDemo, onAddTransactionHandled]);
 
-  const viewState = useMemo<AppShellViewState>(() => {
-    if (activeModule === 'overview') {
-      return { title: 'Overview', subtitle: '', breadcrumbs: ['Overview'] };
-    }
-    if (activeModule === 'manager') {
-      return {
-        title: 'Money',
-        subtitle: '',
-        breadcrumbs: ['Money'],
-      };
-    }
-
-    if (activeInvTab === 'funding') {
-      return {
-        title: 'Funding',
-        subtitle: '',
-        breadcrumbs: ['Funding'],
-      };
-    }
-
-    return {
-      title: 'Invest',
-      subtitle: '',
-      breadcrumbs: ['Invest'],
-    };
-  }, [activeInvTab, activeModule]);
-
-  const activeHideValue = activeModule === 'overview' ? hideBalance && hideInvestments : activeModule === 'manager' ? hideBalance : hideInvestments;
-  const isFunding = activeModule === 'investment' && activeInvTab === 'funding';
-  const primaryActionLabel = isFunding ? 'Add cash flow' : activeModule === 'investment' ? 'Add trade' : 'Add transaction';
-  const togglePrivacy = () => {
-    if (activeModule === 'overview') {
-      // A partially hidden overview becomes fully hidden with one action.
-      const nextHidden = !activeHideValue;
-      if (hideBalance !== nextHidden) onToggleHideBalance();
-      if (hideInvestments !== nextHidden) onToggleHideInvestments();
-    } else if (activeModule === 'manager') onToggleHideBalance();
-    else onToggleHideInvestments();
-  };
-  const periodLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const isMoney = activeModule === 'manager';
+  const subtitle = isDemo
+    ? <Link href="/" className="focus-ring overview-accent">Exit demo</Link>
+    : isMoney ? 'Accounts · MYR' : 'Portfolio · USD';
   const syncLabel = error ? 'Sync incomplete' : loading ? 'Syncing...' : isDemo ? 'Demo / Read-only' :
     lastSyncedAt ? `Synced ${lastSyncedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'Not synced';
-
-  const headerSlot = isDemo ? (
-    <div className="workspace-demo-banner">
-      <div><Beaker size={16} /><span>Demo dataset / Read-only</span></div>
-      <Link href="/" className="focus-ring overview-accent">Return to app</Link>
-    </div>
-  ) : undefined;
 
   const holdings = data?.holdings ?? [];
   const topHolding = holdings.length > 0 ? [...holdings].sort((a, b) => b.allocation - a.allocation)[0] : null;
@@ -153,31 +81,23 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
   return (
     <AppShell
       activeModule={activeModule}
-      activeInvTab={activeInvTab}
-      viewState={viewState}
-      hideValues={activeHideValue}
+      title={isMoney ? 'Cash Flow' : 'Invest'}
+      hideValues={isMoney ? hideBalance : hideInvestments}
       loading={loading}
-      isDemo={isDemo}
-      primaryActionLabel={primaryActionLabel}
-      primaryActionDisabled={activeModule !== 'investment' ? !moneyData : isFunding ? !cashFlowData : !data}
-      periodLabel={periodLabel}
+      primaryActionLabel={isMoney ? 'Add transaction' : 'Add trade'}
+      primaryActionDisabled={isMoney ? !moneyData : !data}
+      subtitle={subtitle}
       syncLabel={syncLabel}
       syncFailed={Boolean(error)}
-      headerSlot={activeModule === 'overview' ? undefined : headerSlot}
       onSelectModule={onSelectModule}
-      onSelectInvTab={onSelectInvTab}
       onOpenSearch={onOpenSearch}
       onRefresh={onRefresh}
-      onTogglePrivacy={togglePrivacy}
-      onPrimaryAction={
-        activeModule === 'overview' ? openOverviewAdd : activeModule === 'manager'
-          ? () => addTransactionHandlerRef.current?.()
-          : isFunding ? () => { if (!readOnly) setFundingAddOpen(true); } : onOpenAddTrade
-      }
+      onTogglePrivacy={isMoney ? onToggleHideBalance : onToggleHideInvestments}
+      onPrimaryAction={isMoney ? () => addTransactionHandlerRef.current?.() : onOpenAddTrade}
     >
-      {activeModule === 'manager' && moneyData ? <TotalBalanceCard
-        totalBalance={moneyData?.totalBalance || 0}
-        accounts={moneyData?.accounts || []}
+      {isMoney && moneyData ? <TotalBalanceCard
+        totalBalance={moneyData.totalBalance}
+        accounts={moneyData.accounts}
         hideValues={hideBalance}
         onTogglePrivacy={onToggleHideBalance}
         syncFailed={Boolean(error)}
@@ -201,41 +121,18 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
         </div>
       ) : (
         <>
-          {activeModule === 'overview' ? (
-            <Overview
-              money={moneyData}
-              portfolio={data}
-              cashFlow={cashFlowData}
-              hideBalance={hideBalance}
-              hideInvestments={hideInvestments}
-              onOpenMoney={openMoney}
-              onOpenInvestments={() => { onSelectInvTab('dashboard'); onSelectModule('investment'); }}
-              onOpenFunding={() => { onSelectInvTab('funding'); onSelectModule('investment'); }}
-            />
-          ) : null}
-
-          {activeModule === 'manager' && moneyData ? (
+          {isMoney && moneyData ? (
             <MoneyManager
               data={moneyData}
               loading={loading}
               onRefresh={onRefresh}
               hideValues={hideBalance}
               registerAddHandler={registerAddHandler}
-              viewRequest={moneyViewRequest}
-              onViewRequestHandled={handleMoneyViewHandled}
             />
           ) : null}
-          {activeModule === 'manager' && !moneyData ? <p className="workspace-empty" role="status">Money data is unavailable.</p> : null}
+          {isMoney && !moneyData ? <p className="workspace-empty" role="status">Cash flow data is unavailable.</p> : null}
 
-          {activeModule === 'investment' && activeInvTab === 'funding' ? (
-            <FundingStats
-              cashFlow={cashFlowData}
-              portfolio={data}
-              hideValues={hideInvestments}
-            />
-          ) : null}
-
-          {activeModule === 'investment' && activeInvTab === 'dashboard' ? (
+          {!isMoney ? (
             <>
               <SummaryCards data={data} loading={loading} hideValues={hideInvestments} />
               <div className="workspace-columns">
@@ -268,18 +165,6 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
           ) : null}
         </>
       )}
-      {isFunding ? <AddFundingModal isOpen={fundingAddOpen} onClose={() => setFundingAddOpen(false)}
-        onSuccess={() => { setFundingAddOpen(false); onRefresh(); }} /> : null}
-      {activeModule === 'overview' && moneyData ? (
-        <AddMoneyModal
-          isOpen={overviewAddOpen}
-          onClose={() => setOverviewAddOpen(false)}
-          onSuccess={onRefresh}
-          accounts={moneyData.accounts}
-          incomeCategories={moneyData.incomeCategories || []}
-          expenseCategories={moneyData.expenseCategories || []}
-        />
-      ) : null}
     </AppShell>
   );
 };

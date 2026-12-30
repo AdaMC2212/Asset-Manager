@@ -22,7 +22,6 @@ const moneyData = {
   categories: [], incomeCategories: ['Salary'], expenseCategories: ['Bills'], autoDebitRules: [],
 };
 const portfolioData = { holdings: [], netWorth: 500 };
-const cashFlowData = { deposits: [], conversions: [], totalDepositedMYR: 500 };
 const read = async (value) => {
   if (readPending) await readPending;
   if (failReads) throw new Error('Injected sync failure');
@@ -31,7 +30,7 @@ const read = async (value) => {
 const actionStubs = {
   checkDatabaseStatus: async () => ({ configured: true, initialized: true, isDemo: false }),
   getPortfolioData: () => read(portfolioData),
-  getCashFlowData: () => read(cashFlowData),
+  getCashFlowData: mock.fn(async () => { throw new Error('Funding unavailable'); }),
   getMoneyManagerData: () => read(moneyData),
 };
 for (const name of ['addTrade', 'addDeposit', 'addConversion', 'addMoneyTransaction', 'updateMoneyTransaction',
@@ -56,7 +55,6 @@ const { AutoDebitModal } = require('../components/MoneyManager/AutoDebitModal.ts
 const { SettleCreditCardModal } = require('../components/MoneyManager/SettleCreditCardModal.tsx');
 const { AddMoneyModal } = require('../components/MoneyManager/AddMoneyModal.tsx');
 const { AddTradeModal } = require('../components/AddTradeModal.tsx');
-const { AddFundingModal } = require('../components/FundingStats/AddFundingModal.tsx');
 const { MoneyManager } = require('../components/MoneyManager.tsx');
 const { AutoDebitPanel } = require('../components/MoneyManager/AutoDebitPanel.tsx');
 const { MoneyActivityList } = require('../components/MoneyManager/MoneyActivityList.tsx');
@@ -122,7 +120,6 @@ test('all date-entry forms default to the local calendar day', async () => {
     h(AutoDebitModal, { ...commonProps, expenseCategories: ['Bills'] }),
     h(SettleCreditCardModal, { ...commonProps, cardAccount: { name: 'Card' }, initialScope: 'outstanding', outstandingAmount: 100, statementAmount: 50 }),
     h(AddTradeModal, commonProps),
-    h(AddFundingModal, commonProps),
   ];
   for (const component of components) {
     await mount(component);
@@ -138,7 +135,6 @@ test('all mutation forms are absent in a read-only workspace', async () => {
     h(AutoDebitModal, { ...commonProps, expenseCategories: [] }),
     h(SettleCreditCardModal, { ...commonProps, cardAccount: { name: 'Card' }, initialScope: 'outstanding' }),
     h(AddTradeModal, commonProps),
-    h(AddFundingModal, commonProps),
   ]) {
     await mount(component, true);
     assert.equal(rendered.toJSON(), null);
@@ -176,11 +172,16 @@ test('client totals and breakdown recognize a card expense in its payment month,
   mock.timers.setTime(new Date('2026-09-30T12:00:00+08:00').getTime());
   await mount(h(MoneyManager, { data, loading: false, onRefresh: noop }));
   assert.equal(rendered.root.findByType(MoneyStatsRow).props.expense, 100);
-  assert.equal(rendered.root.findByType(MoneyBreakdownPanel).props.fullBreakdown[0].value, 100);
+  const breakdown = () => rendered.root.findByType(MoneyBreakdownPanel).props;
+  assert.equal(breakdown().fullBreakdown[0].value, 100);
+  assert.equal(breakdown().spending.total, 0);
+  assert.equal(breakdown().spending.earlierPurchases, 100);
   assert.equal(rendered.root.findByType(MoneyActivityList).props.filteredTransactions.length, 0);
   const header = rendered.root.findByType(require('../components/MoneyManager/MoneyHeader.tsx').MoneyHeader);
   await act(async () => header.props.onPrevMonth());
   assert.equal(rendered.root.findByType(MoneyStatsRow).props.expense, 0);
+  assert.equal(breakdown().spending.paidLater, 100);
+  assert.equal(breakdown().spending.total, 100);
   assert.equal(rendered.root.findByType(MoneyActivityList).props.filteredTransactions.length, 1);
 });
 
@@ -204,11 +205,12 @@ test('fallback login works and failed refresh preserves the last successful bala
   await unlockHome();
   const workspace = () => rendered.root.findByType(AppWorkspace).props;
   assert.equal(workspace().moneyData.totalBalance, 500);
+  assert.equal(workspace().error, null);
+  assert.equal(actionStubs.getCashFlowData.mock.callCount(), 0);
   failReads = true;
   await act(async () => workspace().onRefresh());
   assert.equal(workspace().moneyData.totalBalance, 500);
   assert.equal(workspace().data, portfolioData);
-  assert.equal(workspace().cashFlowData, cashFlowData);
   assert.match(workspace().error, /Sync failed/);
   failReads = false;
   await act(async () => workspace().onRefresh());

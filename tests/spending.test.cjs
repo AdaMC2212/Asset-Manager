@@ -2,8 +2,6 @@ require('./register.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { getSpending } = require('../lib/spending.ts');
-const { getOverviewSummary } = require('../lib/overview.ts');
-const { money } = require('./fixtures/ui-data.ts');
 const tx = { type: 'Expense', category: 'Food', date: '2026-09-08', amount: 20, fromAccount: 'Wallet' };
 const sep = { month: '2026-09' };
 const today = '2026-09-30';
@@ -15,33 +13,67 @@ test('spending ranks actual expenses by share, excluding income, transfers and f
     { ...tx, type: 'Income', amount: 5500 }, { ...tx, type: 'Transfer', amount: 500 },
     { ...tx, date: '2026-09-30', amount: 1300 },
   ];
-  const result = getSpending(transactions, sep, 'purchase', '2026-09-29');
+  const result = getSpending(transactions, sep, '2026-09-29');
   assert.equal(result.total, 100);
   assert.deepEqual(result.categories.map(c => [c.name, c.share, c.amount, c.transactions.length]),
     [['Fashion', 0.7, 70, 1], ['Food', 0.3, 30, 2]]);
   assert.equal(transactions[0].category, 'Food');
 });
 
-test('purchase and paid views count a card charge exactly once in their respective months', () => {
+test('unpaid charges and payments of older purchases reconcile in both months without counting transfers', () => {
   const charge = { ...tx, date: '2026-08-31', isCardCharge: true, settlementStatus: 'Settled', settledAt: '2026-09-02' };
   const transactions = [charge, { ...tx, type: 'Transfer', category: 'Credit Card Settlement' },
     { ...tx, isCardCharge: true, settlementStatus: 'Unsettled', amount: 55 }];
-  const aug = { month: '2026-08' };
-  assert.equal(getSpending(transactions, aug, 'purchase', today).total, 20);
-  assert.equal(getSpending(transactions, aug, 'paid', today).total, 0);
-  assert.equal(getSpending(transactions, sep, 'purchase', today).total, 55);
-  const paid = getSpending(transactions, sep, 'paid', today);
-  assert.equal(paid.total, 20);
-  assert.deepEqual(paid.categories[0].transactions, [charge]);
-  assert.equal(paid.total, getOverviewSummary({ ...money, transactions }, null, null, new Date(2026, 8, 30)).expense);
+  const august = getSpending(transactions, { month: '2026-08' }, today);
+  assert.equal(august.total, 20);
+  assert.equal(august.moneyOut, 0);
+  assert.equal(august.paidLater, 20);
+  assert.equal(august.unpaid, 0);
+  const september = getSpending(transactions, sep, today);
+  assert.equal(september.total, 55);
+  assert.equal(september.unpaid, 55);
+  assert.equal(september.moneyOut, 20);
+  assert.equal(september.earlierPurchases, 20);
+  assert.equal(september.total - september.unpaid + september.earlierPurchases, september.moneyOut);
+  assert.deepEqual(september.categories[0].transactions, [transactions[2]]);
+});
+
+test('money out can exceed purchases, even when there are no new purchases', () => {
+  const payment = { ...tx, date: '2026-08-31', isCardCharge: true, settlementStatus: 'Settled', settledAt: '2026-09-02' };
+  const result = getSpending([payment], sep, today);
+  assert.equal(result.total, 0);
+  assert.equal(result.moneyOut, 20);
+  assert.equal(result.earlierPurchases, 20);
+  assert.equal(result.unpaid, 0);
+});
+
+test('custom dates reconcile only selected accounts and charges settled outside the date range', () => {
+  const period = { ...sep, account: 'Card', startDate: '2026-09-03', endDate: '2026-09-08' };
+  const charge = { ...tx, isCardCharge: true, fromAccount: 'Card', settlementStatus: 'Settled' };
+  const result = getSpending([tx, { ...charge, settledAt: '2026-09-09' }, { ...charge, amount: 0.10, settledAt: '2026-09-08' },
+    { ...charge, amount: 0.20, date: '2026-09-02', settledAt: '2026-09-03' },
+    { ...charge, amount: 1, date: '2026-09-03' }], period, today);
+  assert.equal(result.total, 21.1);
+  assert.equal(result.moneyOut, 1.3);
+  assert.equal(result.paidLater, 20);
+  assert.equal(result.earlierPurchases, 0.2);
+  assert.equal(result.unpaid, 0);
+});
+
+test('future-dated expenses in the cash-flow period are separate from card timing', () => {
+  const result = getSpending([tx, { ...tx, date: '2026-09-29' }], sep, '2026-09-10');
+  assert.equal(result.total, 20);
+  assert.equal(result.moneyOut, 40);
+  assert.equal(result.futureExpenses, 20);
+  assert.equal(result.earlierPurchases, 0);
 });
 
 test('category filtering respects accounts and inclusive custom dates, ties and missing labels', () => {
   const period = { ...sep, account: 'Wallet', startDate: '2026-09-03', endDate: '2026-09-08' };
   const transactions = [tx, { ...tx, category: '', date: '2026-09-03' },
     { ...tx, fromAccount: 'Bank' }, { ...tx, date: '2026-09-02' }, { ...tx, date: '2026-09-09' }];
-  const result = getSpending(transactions, period, 'purchase', today);
+  const result = getSpending(transactions, period, today);
   assert.equal(result.total, 40);
   assert.deepEqual(result.categories.map(c => c.name), ['Food', 'Uncategorized']);
-  assert.deepEqual(getSpending([], sep, 'purchase', today), { total: 0, categories: [] });
+  assert.deepEqual(getSpending([], sep, today).categories, []);
 });

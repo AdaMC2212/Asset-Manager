@@ -16,8 +16,7 @@ import { deactivateAutoDebitRuleById, deleteMoneyTransaction, updateCreditCardBi
 import { getBillingDayOfMonth, getStatementCycle } from '../lib/creditCard';
 import { getRecognitionDate, isRecognizedExpense, isSettlementLocked } from '../lib/money';
 import { useReadOnly } from './WorkspaceMode';
-import { MoneyViewRequest } from '../types/ui';
-import { getSpending, inAccount, inPeriod, SpendingBasis } from '../lib/spending';
+import { getSpending, inAccount, inPeriod } from '../lib/spending';
 import { localISODate } from '../lib/dates';
 import { AccountList } from './MoneyManager/AccountList';
 import { WorkspaceTabs } from './ui/WorkspaceTabs';
@@ -28,8 +27,6 @@ interface MoneyManagerProps {
   onRefresh: () => void;
   hideValues?: boolean;
   registerAddHandler?: (handler: (() => void) | null) => void;
-  viewRequest?: MoneyViewRequest | null;
-  onViewRequestHandled?: () => void;
 }
 
 const getCategoryStyles = (category: string) => {
@@ -50,8 +47,8 @@ const getTransactionBadge = (tx: MoneyTransaction) => {
   if (!tx.isCardCharge) return badges;
   badges.push(
     tx.settlementStatus === 'Settled'
-      ? { label: 'Settled', className: 'bg-emerald-500/10 text-emerald-300' }
-      : { label: 'Charged', className: 'bg-amber-500/10 text-amber-300' }
+      ? { label: 'Paid', className: 'bg-emerald-500/10 text-emerald-300' }
+      : { label: 'Unpaid', className: 'bg-amber-500/10 text-amber-300' }
   );
   return badges;
 };
@@ -75,13 +72,12 @@ interface CreditCardDetail {
   billingDayOfMonth: number;
 }
 
-export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRefresh, hideValues, registerAddHandler, viewRequest, onViewRequestHandled }) => {
+export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRefresh, hideValues, registerAddHandler }) => {
   const readOnly = useReadOnly();
   const [activeView, setActiveView] = useState<'activity' | 'accounts' | 'auto'>('activity');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isOutstandingModalOpen, setIsOutstandingModalOpen] = useState(false);
-  const [spendingBasis, setSpendingBasis] = useState<SpendingBasis>('purchase');
   const [showNet, setShowNet] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [editingTransaction, setEditingTransaction] = useState<MoneyTransaction | null>(null);
@@ -149,7 +145,8 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     month: localISODate(selectedDate).slice(0, 7),
     account: filters.account, startDate: filters.startDate, endDate: filters.endDate,
   }), [selectedDate, filters.account, filters.startDate, filters.endDate]);
-  const spending = useMemo(() => getSpending(data?.transactions ?? [], period, spendingBasis), [data, period, spendingBasis]);
+  const today = localISODate();
+  const spending = useMemo(() => getSpending(data?.transactions ?? [], period, today), [data, period, today]);
   const { filteredTransactions, baseTransactionsForBreakdown, monthlyStats, fullBreakdown, isCustomDateMode } = useMemo(() => {
     if (!data) {
       return {
@@ -165,7 +162,8 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     const matchesDate = (date: string) => inPeriod(date, period);
     const matchesAccount = (tx: MoneyTransaction) => inAccount(tx, period.account);
     const base = data.transactions.filter((tx) => matchesDate(tx.date) && matchesAccount(tx));
-    const recognizedBase = data.transactions.filter((tx) => matchesDate(getRecognitionDate(tx)) && matchesAccount(tx));
+    const recognizedBase = data.transactions.filter((tx) =>
+      (tx.type === 'Income' || isRecognizedExpense(tx)) && matchesDate(getRecognitionDate(tx)) && matchesAccount(tx));
 
     let activityFiltered = [...base];
     if (filters.type !== 'All') {
@@ -173,7 +171,7 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     }
 
     let income = 0;
-    let expense = 0;
+    const expense = spending.moneyOut;
     const catTotals: Record<string, number> = Object.create(null);
 
     recognizedBase.forEach((tx) => {
@@ -181,7 +179,6 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
         income += tx.amount;
         catTotals[tx.category] = (catTotals[tx.category] || 0) - tx.amount;
       } else if (isRecognizedExpense(tx)) {
-        expense += tx.amount;
         catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount;
       }
     });
@@ -213,7 +210,7 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
       fullBreakdown: breakdown,
       isCustomDateMode: useCustomDate
     };
-  }, [creditCardAccounts, data, period, filters]);
+  }, [creditCardAccounts, data, period, filters, spending.moneyOut]);
 
   const { categoryTransactions, categorySummary } = useMemo(() => {
     if (!selectedCategory) return { categoryTransactions: [], categorySummary: { income: 0, expense: 0, charged: 0, net: 0 } };
@@ -259,13 +256,14 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     return {
       colorClass: isUnsettledCardCharge(tx) ? 'text-amber-300' : 'text-slate-200',
       prefix: '-',
-      label: tx.settlementStatus === 'Settled' ? 'Settled' : tx.type,
+      label: tx.settlementStatus === 'Settled' ? 'Paid' : tx.type,
     };
   };
 
   const prevMonth = () => setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
   const nextMonth = () => setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
-  const monthLabel = selectedDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+  const monthLabel = selectedDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+  const periodLabel = isCustomDateMode ? filters.startDate + ' – ' + filters.endDate : monthLabel;
 
   const handleDelete = async (tx: MoneyTransaction) => {
     if (readOnly || isSettlementLocked(tx) || !tx.rowIndex) return;
@@ -308,6 +306,11 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     });
   };
 
+  const showAllDates = () => {
+    const dates = data?.transactions.map(tx => tx.date).sort();
+    if (dates?.length) setFilters({ ...filters, startDate: dates[0], endDate: dates[dates.length - 1] });
+  };
+
   const hasActiveFilters = filters.type !== 'All' || filters.account !== 'All' || Boolean(filters.startDate && filters.endDate);
 
   useEffect(() => {
@@ -319,32 +322,6 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
     });
     return () => registerAddHandler(null);
   }, [readOnly, registerAddHandler]);
-
-  useEffect(() => {
-    if (!viewRequest || !data || loading) return;
-    if (viewRequest.kind === 'category') {
-      setSpendingBasis(viewRequest.basis);
-      setShowNet(false);
-      setSelectedCategory(viewRequest.name);
-    } else if (viewRequest.kind === 'accounts') {
-      setActiveView('accounts');
-    } else if (viewRequest.kind === 'cards') {
-      setCreditCardTileView('statement');
-      setIsOutstandingModalOpen(true);
-    } else if (viewRequest.kind === 'transaction' && !readOnly && !isSettlementLocked(viewRequest.transaction)) {
-      setEditingTransaction(viewRequest.transaction);
-      setIsModalOpen(true);
-    } else {
-      const dates = data.transactions.map((transaction) => transaction.date).sort();
-      setFilters({
-        type: 'All', account: 'All',
-        startDate: viewRequest.kind === 'transaction' ? viewRequest.transaction.date : dates[0] || '',
-        endDate: viewRequest.kind === 'transaction' ? viewRequest.transaction.date : dates[dates.length - 1] || '',
-      });
-      setIsHistoryModalOpen(true);
-    }
-    onViewRequestHandled?.();
-  }, [viewRequest, data, loading, readOnly, onViewRequestHandled]);
 
   useEffect(() => {
     setBillingDayDrafts((previous) => {
@@ -394,85 +371,84 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
 
   return (
     <div>
-        <MoneyHeader
-          monthLabel={monthLabel}
-          isCustomDateMode={isCustomDateMode}
-          onPrevMonth={prevMonth}
-          onNextMonth={nextMonth}
-        />
+      <MoneyHeader
+        monthLabel={periodLabel}
+        account={filters.account}
+        isCustomDateMode={isCustomDateMode}
+        onPrevMonth={prevMonth}
+        onNextMonth={nextMonth}
+      />
 
-        <MoneyStatsRow
-          income={monthlyStats.income}
-          expense={monthlyStats.expense}
-          outstanding={monthlyStats.outstanding}
-          statement={monthlyStats.statement}
-          balance={monthlyStats.balance}
-          hideValues={hideValues}
-          creditCardView={creditCardTileView}
-          onChangeCreditCardView={setCreditCardTileView}
-          onOpenOutstandingDetails={() => setIsOutstandingModalOpen(true)}
-        />
+      <MoneyStatsRow
+        income={monthlyStats.income}
+        expense={monthlyStats.expense}
+        outstanding={monthlyStats.outstanding}
+        statement={monthlyStats.statement}
+        balance={monthlyStats.balance}
+        hideValues={hideValues}
+        creditCardView={creditCardTileView}
+        onChangeCreditCardView={setCreditCardTileView}
+        onOpenOutstandingDetails={() => setIsOutstandingModalOpen(true)}
+      />
 
-      <div className="workspace-columns money-content">
-      <div className="workspace-section">
-        <WorkspaceTabs id="money" label="Money views" value={activeView} onChange={setActiveView}
-          items={[{ value: 'activity', label: 'Activity' }, { value: 'accounts', label: 'Accounts' }, { value: 'auto', label: 'Auto-debits' }]} />
-        <div role="tabpanel" id={`money-panel-${activeView}`} aria-labelledby={`money-tab-${activeView}`}>
-        {activeView === 'activity' ? <MoneyActivityList
-          filteredTransactions={filteredTransactions}
-          filters={filters}
-          accounts={data.accounts}
-          showFilters={showFilters}
-          hasActiveFilters={hasActiveFilters}
-          onToggleFilters={() => setShowFilters((prev) => !prev)}
-          onSetFilters={setFilters}
-          onClearFilters={clearFilters}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onViewAll={() => setIsHistoryModalOpen(true)}
-          displayValue={displayValue}
-          getCategoryStyles={getCategoryStyles}
-          getTransactionDisplay={getTransactionDisplay}
-        /> : null}
-        {activeView === 'accounts' ? <section>
-          <div className="workspace-section-heading"><h3>Accounts</h3><span>{data.accounts.length} accounts / MYR</span></div>
-          <AccountList accounts={data.accounts} hideValues={hideValues} />
-        </section> : null}
-        {activeView === 'auto' ? <AutoDebitPanel
-          rules={data.autoDebitRules || []}
-          hideValues={hideValues}
-          onAdd={() => {
-            if (readOnly) return;
-            setEditingRule(null);
-            setIsAutoDebitModalOpen(true);
-          }}
-          onEdit={(rule) => {
-            if (readOnly) return;
-            setEditingRule(rule);
-            setIsAutoDebitModalOpen(true);
-          }}
-          onRefresh={onRefresh}
-        /> : null}
+      <div className={creditCardAccounts.length ? 'workspace-columns money-content' : 'money-content'}>
+        <div className="workspace-stack">
+          <MoneyBreakdownPanel
+            spending={spending}
+            periodLabel={periodLabel}
+            onSelect={(name) => { setShowNet(false); setSelectedCategory(name); }}
+            fullBreakdown={fullBreakdown}
+            hideValues={hideValues}
+            onSelectNet={(name) => { setShowNet(true); setSelectedCategory(name); }}
+            displayValue={displayValue}
+          />
+
+          <div className="workspace-section">
+            <WorkspaceTabs id="money" label="Cash Flow views" value={activeView} onChange={setActiveView}
+              items={[{ value: 'activity', label: 'Activity' }, { value: 'accounts', label: 'Accounts' }, { value: 'auto', label: 'Auto-debits' }]} />
+            <div role="tabpanel" id={`money-panel-${activeView}`} aria-labelledby={`money-tab-${activeView}`}>
+              {activeView === 'activity' ? <MoneyActivityList
+                filteredTransactions={filteredTransactions}
+                filters={filters}
+                accounts={data.accounts}
+                showFilters={showFilters}
+                hasActiveFilters={hasActiveFilters}
+                onToggleFilters={() => setShowFilters((prev) => !prev)}
+                onSetFilters={setFilters}
+                onClearFilters={clearFilters}
+                onAllDates={data.transactions.length ? showAllDates : undefined}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onViewAll={() => setIsHistoryModalOpen(true)}
+                displayValue={displayValue}
+                getCategoryStyles={getCategoryStyles}
+                getTransactionDisplay={getTransactionDisplay}
+              /> : null}
+              {activeView === 'accounts' ? (
+                <AccountList accounts={data.accounts} totalBalance={data.totalBalance} hideValues={hideValues} />
+              ) : null}
+              {activeView === 'auto' ? <AutoDebitPanel
+                rules={data.autoDebitRules || []}
+                hideValues={hideValues}
+                onAdd={() => {
+                  if (readOnly) return;
+                  setEditingRule(null);
+                  setIsAutoDebitModalOpen(true);
+                }}
+                onEdit={(rule) => {
+                  if (readOnly) return;
+                  setEditingRule(rule);
+                  setIsAutoDebitModalOpen(true);
+                }}
+                onRefresh={onRefresh}
+              /> : null}
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="workspace-stack">
-        <MoneyBreakdownPanel
-          spending={spending}
-          basis={spendingBasis}
-          onChangeBasis={setSpendingBasis}
-          periodLabel={isCustomDateMode ? filters.startDate + ' – ' + filters.endDate : monthLabel}
-          onSelect={(name) => { setShowNet(false); setSelectedCategory(name); }}
-          fullBreakdown={fullBreakdown}
-          hideValues={hideValues}
-          onSelectNet={(name) => { setShowNet(true); setSelectedCategory(name); }}
-          displayValue={displayValue}
-        />
-
         {creditCardAccounts.length > 0 ? (
           <section className="workspace-section">
             <div className="workspace-section-heading">
-              <h3>Credit cards</h3>
+              <h3>Card payments</h3>
               <CreditCard size={18} className="text-slate-400" />
             </div>
 
@@ -538,7 +514,6 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
             </div>
           </section>
         ) : null}
-      </div>
       </div>
 
       {isOutstandingModalOpen ? (
@@ -686,25 +661,21 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
                     {categoryTransactions.length} {categoryTransactions.length === 1 ? 'record' : 'records'}
                   </span>
                 </div>
-                <p className="text-sm text-slate-500">{isCustomDateMode ? filters.startDate + ' – ' + filters.endDate : monthLabel}</p>
+                <p className="text-sm text-slate-500">{periodLabel}</p>
               </div>
               <button autoFocus onClick={() => setSelectedCategory(null)} aria-label="Close category details" className="shrink-0 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white">
                 <X className="h-6 w-6" />
               </button>
             </div>
 
-            {showNet ? <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-slate-800 px-6 py-4">
+            {showNet ? <div className="grid grid-cols-3 gap-2 border-b border-slate-800 px-6 py-4">
               <div className="text-center">
                 <div className="mb-1 text-xs font-medium text-slate-500">Income</div>
                 <div className="text-sm font-semibold text-emerald-400">{displayValue(categorySummary.income)}</div>
               </div>
               <div className="border-l border-white/5 text-center">
-                <div className="mb-1 text-xs font-medium text-slate-500">Paid expenses</div>
+                <div className="mb-1 text-xs font-medium text-slate-500">Money out</div>
                 <div className="text-sm font-semibold text-rose-400">{displayValue(categorySummary.expense)}</div>
-              </div>
-              <div className="border-l border-white/5 text-center">
-                <div className="mb-1 text-xs font-medium text-slate-500">Charged</div>
-                <div className="text-sm font-semibold text-amber-400">{displayValue(categorySummary.charged)}</div>
               </div>
               <div className="border-l border-white/5 text-center">
                 <div className="mb-1 text-xs font-medium text-slate-500">Net cash flow</div>
@@ -714,7 +685,7 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
                 </div>
               </div>
             </div> : <div className="category-total">
-              <span>{spendingBasis === 'paid' ? 'Paid expenses' : 'Purchases including unpaid charges'}</span>
+              <span>Spending by purchase date</span>
               <strong>{displayValue(categorySummary.expense + categorySummary.charged)}</strong>
             </div>}
 
@@ -780,7 +751,7 @@ export const MoneyManager: React.FC<MoneyManagerProps> = ({ data, loading, onRef
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 p-6">
               <div>
                 <h2 className="text-xl font-semibold text-white">Transaction history</h2>
-                <p className="text-sm text-slate-500">{isCustomDateMode ? 'Custom dates' : monthLabel}</p>
+                <p className="text-sm text-slate-500">{periodLabel}</p>
               </div>
               <button onClick={() => setIsHistoryModalOpen(false)} aria-label="Close transaction history" className="shrink-0 rounded-full p-2 text-slate-400 hover:bg-slate-800 hover:text-white">
                 <X className="h-6 w-6" />

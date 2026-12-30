@@ -8,12 +8,11 @@ import { AutoDebitModal } from '../../components/MoneyManager/AutoDebitModal';
 import { AddMoneyModal } from '../../components/MoneyManager/AddMoneyModal';
 import { SettleCreditCardModal } from '../../components/MoneyManager/SettleCreditCardModal';
 import { AddTradeModal } from '../../components/AddTradeModal';
-import { AddFundingModal } from '../../components/FundingStats/AddFundingModal';
 import { money } from './ui-data';
-import { OverviewBrowser } from './overview-browser';
+import { WorkspaceBrowser } from './workspace-browser';
 
 const kind = new URLSearchParams(location.search).get('form');
-const overview = new URLSearchParams(location.search).get('overview');
+const workspace = new URLSearchParams(location.search).get('workspace');
 const props = {
   isOpen: true, accounts: money.accounts, onClose: () => location.assign('/'),
   onSuccess: () => { throw new Error('Test forms must not submit.'); },
@@ -23,11 +22,10 @@ const forms: Record<string, React.ReactNode> = {
   money: <AddMoneyModal {...props} expenseCategories={['Bills']} incomeCategories={['Salary']} />,
   settlement: <SettleCreditCardModal {...props} cardAccount={money.accounts[2]} initialScope="outstanding" outstandingAmount={100} statementAmount={50} />,
   trade: <AddTradeModal {...props} />,
-  funding: <AddFundingModal {...props} />,
 };
 
 createRoot(document.getElementById('root')!).render(
-  overview ? <OverviewBrowser variant={overview} /> : kind ? (
+  workspace ? <WorkspaceBrowser variant={workspace} /> : kind ? (
     <WorkspaceModeProvider value={false}>
       <AppContent><div style={{ height: 1800 }}>Background content</div>{forms[kind]}</AppContent>
     </WorkspaceModeProvider>

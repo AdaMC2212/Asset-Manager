@@ -294,11 +294,13 @@ test('the read-only demo includes category purchases for the current month', asy
   const { getSpending } = require('../lib/spending.ts');
   const data = await actions.getMoneyManagerData(true);
   const period = { month: localISODate().slice(0, 7) };
-  const purchases = getSpending(data.transactions, period, 'purchase');
-  const paid = getSpending(data.transactions, period, 'paid');
+  const purchases = getSpending(data.transactions, period);
   assert.equal(purchases.categories[0].name, 'Fashion');
   assert.equal(purchases.categories.find(c => c.name === 'Food').amount, 40.50);
-  assert.equal(paid.total, 909.50);
+  assert.equal(purchases.moneyOut, 909.50);
+  assert.equal(purchases.unpaid, 134.90);
+  assert.equal(data.creditCardAccounts[0].currentBalance, -purchases.unpaid);
+  assert.equal(data.totalBalance.toFixed(2), '16760.95');
   assert.equal(purchases.total, 1044.40);
   assert.equal(sheets.calls.length, 0);
 });

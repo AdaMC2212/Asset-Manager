@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { AppWorkspace } from '../../components/layout/AppWorkspace';
 import { WorkspaceModeProvider } from '../../components/WorkspaceMode';
-import { AppModule, InvestmentTab } from '../../types/ui';
-import { CashFlowSummary, MoneyManagerData, PortfolioSummary } from '../../types';
+import { AppModule } from '../../types/ui';
+import { MoneyManagerData, PortfolioSummary } from '../../types';
 
 const money: MoneyManagerData = {
   accounts: [
@@ -29,14 +29,8 @@ const portfolio: PortfolioSummary = {
   holdings: [{ ticker: 'AAPL', quantity: 100, avgCost: 195, currentPrice: 213.6, currentValue: 21360, totalCost: 19500,
     unrealizedPL: 1860, unrealizedPLPercent: 9.54, allocation: 85.92, sector: 'Technology', assetClass: 'Stock' }],
 };
-const cashFlow: CashFlowSummary = {
-  totalDepositedMYR: 100000, totalConvertedMYR: 4200, totalConvertedUSD: 1000, avgRate: 4.2, deposits: [],
-  conversions: [{ date: '2026-09-28', amountMYR: 4200, amountUSD: 1000, rate: 4.2 }],
-};
-
-export function OverviewBrowser({ variant }: { variant: string }) {
-  const [module, setModule] = useState<AppModule>('overview');
-  const [tab, setTab] = useState<InvestmentTab>('dashboard');
+export function WorkspaceBrowser({ variant }: { variant: string }) {
+  const [module, setModule] = useState<AppModule>('manager');
   const [hideBalance, setHideBalance] = useState(false);
   const [hideInvestments, setHideInvestments] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -56,21 +50,14 @@ export function OverviewBrowser({ variant }: { variant: string }) {
           quantity: 123456789, currentValue: 1234567890.12, unrealizedPL: -123456789.12 })),
       } : portfolio}
       moneyData={missing ? null : currentMoney}
-      cashFlowData={missing ? null : empty ? { ...cashFlow, conversions: [] } : long ? {
-        ...cashFlow, totalDepositedMYR: 1234567890.12, totalConvertedUSD: 123456789.12,
-        deposits: [{ date: '2026-09-30', amountMYR: 1234567890.12, reason: 'DepositWithAnExceptionallyLongDescriptionWithoutSpaces' }],
-        conversions: [{ date: '2026-09-30', amountMYR: -1234567890.12, amountUSD: -123456789.12, rate: 10 }],
-      } : cashFlow}
       loading={variant === 'loading'}
       error={missing ? 'Sync failed. Refresh to retry.' : syncError}
       lastSyncedAt={new Date('2026-09-30T09:41:00')}
       isDemo={variant === 'demo'}
       activeModule={module}
-      activeInvTab={tab}
       hideBalance={hideBalance}
       hideInvestments={hideInvestments}
       onSelectModule={setModule}
-      onSelectInvTab={setTab}
       onToggleHideBalance={() => setHideBalance((value) => !value)}
       onToggleHideInvestments={() => setHideInvestments((value) => !value)}
       onOpenSearch={() => {}}

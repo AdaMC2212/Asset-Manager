@@ -55,7 +55,7 @@ const MOCK_MONEY_DATA = {
         { name: 'GXBank', category: 'Bank', logoUrl: '', initialBalance: 5000, currentBalance: 5200 },
         { name: 'TnG eWallet', category: 'Wallet', logoUrl: '', initialBalance: 500, currentBalance: 145.20 },
         { name: 'Cash', category: 'Cash', logoUrl: '', initialBalance: 500, currentBalance: 320 },
-        { name: 'Maybank Visa', category: 'Credit Card', logoUrl: '', initialBalance: 0, currentBalance: -1250, billingDayOfMonth: DEFAULT_CREDIT_CARD_BILLING_DAY }
+        { name: 'Maybank Visa', category: 'Credit Card', logoUrl: '', initialBalance: 0, currentBalance: -134.90, billingDayOfMonth: DEFAULT_CREDIT_CARD_BILLING_DAY }
     ],
     transactions: [
         { id: '1', date: '2024-03-24', type: 'Expense', category: 'Food', amount: 25.50, fromAccount: 'TnG eWallet', note: 'Lunch' },

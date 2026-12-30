@@ -4,11 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, Lock } from 'lucide-react';
 import { AddTradeModal } from '../components/AddTradeModal';
+import { workspacePages } from '../lib/navigation';
 import { CommandPalette } from '../components/CommandPalette';
 import { AppWorkspace } from '../components/layout/AppWorkspace';
-import { getCashFlowData, getMoneyManagerData, getPortfolioData, checkDatabaseStatus } from './actions';
-import { CashFlowSummary, MoneyManagerData, PortfolioSummary } from '../types';
-import { AppModule, CommandSearchItem, InvestmentTab, QuickActionType } from '../types/ui';
+import { getMoneyManagerData, getPortfolioData, checkDatabaseStatus } from './actions';
+import { MoneyManagerData, PortfolioSummary } from '../types';
+import { AppModule, CommandSearchItem, QuickActionType } from '../types/ui';
 import { WorkspaceModeProvider } from '../components/WorkspaceMode';
 
 const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
@@ -94,7 +95,6 @@ const LockScreen = ({ onUnlock }: { onUnlock: () => void }) => {
 export default function Home() {
   const [isLocked, setIsLocked] = useState(true);
   const [data, setData] = useState<PortfolioSummary | null>(null);
-  const [cashFlowData, setCashFlowData] = useState<CashFlowSummary | null>(null);
   const [moneyData, setMoneyData] = useState<MoneyManagerData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,17 +108,13 @@ export default function Home() {
   const hasLoaded = useRef(false);
   const readOnly = dbStatus?.isDemo !== false;
 
-  const [activeModule, setActiveModule] = useState<AppModule>('overview');
-  const [activeInvTab, setActiveInvTab] = useState<InvestmentTab>('dashboard');
+  const [activeModule, setActiveModule] = useState<AppModule>('manager');
   const [hideBalance, setHideBalance] = useState(false);
   const [hideInvestments, setHideInvestments] = useState(false);
 
   const searchItems = useMemo<CommandSearchItem[]>(() => {
     const items: CommandSearchItem[] = [
-      { id: 'module-overview', name: 'Overview', type: 'module', module: 'overview', keywords: ['home', 'summary'] },
-      { id: 'module-manager', name: 'Money Manager', type: 'module', module: 'manager', keywords: ['wallet', 'expenses'] },
-      { id: 'module-investment', name: 'Investments', type: 'module', module: 'investment', keywords: ['portfolio', 'holdings'] },
-      { id: 'module-funding', name: 'Cash Flow', type: 'module', module: 'investment', keywords: ['funding', 'conversion'] },
+      ...workspacePages,
       { id: 'action-add-trade', name: 'Add Trade', type: 'action', action: 'add_trade', module: 'investment' },
       { id: 'action-add-transaction', name: 'Add Transaction', type: 'action', action: 'add_transaction', module: 'manager' },
       { id: 'action-refresh', name: 'Refresh Data', type: 'action', action: 'refresh' },
@@ -154,19 +150,16 @@ export default function Home() {
         throw new Error('Database is unavailable.');
       }
 
-      const [portfolioResult, cashFlowResult, moneyResult] = await Promise.allSettled([
+      const [portfolioResult, moneyResult] = await Promise.allSettled([
         getPortfolioData(),
-        getCashFlowData(),
         getMoneyManagerData(),
       ]);
 
       if (portfolioResult.status === 'fulfilled') setData(portfolioResult.value);
-      if (cashFlowResult.status === 'fulfilled') setCashFlowData(cashFlowResult.value);
       if (moneyResult.status === 'fulfilled') setMoneyData(moneyResult.value);
       const failed = [
         portfolioResult.status === 'rejected' ? 'investments' : '',
-        cashFlowResult.status === 'rejected' ? 'cash flow' : '',
-        moneyResult.status === 'rejected' ? 'money accounts' : '',
+        moneyResult.status === 'rejected' ? 'cash flow' : '',
       ].filter(Boolean);
       setError(failed.length ? `Sync failed for ${failed.join(', ')}. Last available data is shown; refresh to retry.` : null);
       if (failed.length === 0) setLastSyncedAt(new Date());
@@ -235,17 +228,14 @@ export default function Home() {
       <AppWorkspace
         isDemo={dbStatus?.isDemo}
         data={data}
-        cashFlowData={cashFlowData}
         moneyData={moneyData}
         loading={loading}
         error={error}
         lastSyncedAt={lastSyncedAt}
         activeModule={activeModule}
-        activeInvTab={activeInvTab}
         hideBalance={hideBalance}
         hideInvestments={hideInvestments}
         onSelectModule={setActiveModule}
-        onSelectInvTab={setActiveInvTab}
         onToggleHideBalance={() => setHideBalance((prev) => !prev)}
         onToggleHideInvestments={() => setHideInvestments((prev) => !prev)}
         onOpenSearch={() => setIsCommandOpen(true)}
@@ -261,11 +251,9 @@ export default function Home() {
         isOpen={isCommandOpen}
         onClose={() => setIsCommandOpen(false)}
         onSelectModule={setActiveModule}
-        onSelectInvestmentTab={setActiveInvTab}
         onRunAction={handleAction}
         searchItems={searchItems}
       />
     </WorkspaceModeProvider>
   );
 }
- 

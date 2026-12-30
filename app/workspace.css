@@ -27,12 +27,29 @@
 .workspace-tabs button[aria-selected="true"] { color: var(--overview-accent); border-bottom-color: var(--overview-accent); font-weight: 600; }
 .workspace-period { display: flex; align-items: center; gap: 4px; }
 .workspace-period strong { min-width: 120px; text-align: center; font-size: 13px; font-weight: 600; }
-.workspace-period.is-custom { opacity: .5; }
 .money-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .money-toolbar + .workspace-metrics { margin-top: 16px; }
-.money-content { margin-top: 28px; }
-.money-balance { display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--border-soft); }
-.money-balance-actions { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.money-content { margin-top: 20px; }
+.money-content .workspace-stack { gap: 16px; }
+.workspace-content:has(.money-balance) { padding-top: 0; }
+.money-balance { border-bottom: 1px solid var(--border-soft); font-size: 12px; }
+.workspace-content .money-balance + div { margin-top: 16px; }
+.money-balance-button {
+  display: flex; align-items: center; gap: 32px; width: 100%; padding: 16px 0;
+  text-align: left; border-radius: 8px; overflow-wrap: anywhere;
+}
+.balance-main, .balance-component { display: grid; gap: 4px; min-width: 0; }
+.balance-main > span, .balance-component > span { color: var(--text-secondary); line-height: 16px; }
+.balance-main strong { font-weight: 500; font-size: 32px; line-height: 40px; }
+.balance-component { padding-left: 32px; border-left: 1px solid var(--border-soft); }
+.balance-component strong { font-weight: 500; font-size: 18px; line-height: 24px; }
+.balance-link {
+  display: flex; align-items: center; gap: 4px; margin-left: auto; min-height: 44px;
+  color: var(--overview-accent); font-size: 13px; font-weight: 500; flex-shrink: 0;
+}
+.money-balance-button:hover .balance-link { text-decoration: underline; }
+.money-toolbar h2 { overflow-wrap: anywhere; }
+
 .money-card-scope { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .money-card-scope button { min-height: 32px; padding: 4px 8px; color: var(--text-muted); font-size: 12px; border-radius: 4px; }
 .money-card-scope button[aria-pressed="true"] { color: var(--overview-accent); background: var(--overview-tint); }
@@ -57,12 +74,52 @@
 .holding-details dt { color: var(--text-muted); font-size: 12px; }
 .holding-details dd { margin-top: 4px; font-size: 12px; overflow-wrap: anywhere; }
 .workspace-empty { padding: 32px 0; color: var(--text-muted); font-size: 13px; }
-.workspace-account-row { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
-.workspace-account-row > div { flex: 1; min-width: 0; }
-.workspace-account-row strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.workspace-account-row small { display: block; margin-top: 4px; color: var(--text-muted); font-size: 12px; }
-.workspace-account-row > strong { max-width: 45%; text-align: right; font-variant-numeric: tabular-nums; }
-.workspace-account-row img { width: 24px; height: 24px; object-fit: contain; }
+/* Account breakdown shared by the balance dialog and the Accounts view. */
+body:has(.account-dialog[open]) { overflow: hidden; }
+.account-dialog {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
+  background: transparent; color: var(--text-primary);
+}
+.account-dialog:not([open]) { display: none; }
+.account-dialog::backdrop { background: rgb(0 0 0 / 68%); }
+.account-panel {
+  width: min(100%, 520px); max-height: 100%; display: flex; flex-direction: column;
+  border: 1px solid var(--border-strong); overflow: hidden;
+}
+.account-panel header {
+  display: flex; align-items: center; padding: 8px 12px 8px 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.account-panel h2 { margin-right: auto; }
+.account-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 12px; }
+.account-ledger { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.account-overview { margin-bottom: 20px; }
+.account-overview > div, .account-subtotal { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.account-overview > div { font-size: 13px; color: var(--text-secondary); }
+.account-overview strong { display: block; margin-top: 4px; font-weight: 500; font-size: 32px; line-height: 40px; }
+.account-group + .account-group { margin-top: 20px; }
+.account-subtotal {
+  padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); font-size: 14px; line-height: 20px;
+}
+.account-subtotal h4, .account-subtotal strong { font-weight: 600; }
+.account-subtotal strong { text-align: right; }
+.workspace-account-row {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) fit-content(50%); gap: 12px;
+  align-items: center; padding: 12px 0; font-size: 14px; line-height: 20px;
+}
+.workspace-account-row + .workspace-account-row { border-top: 1px solid var(--border-soft); }
+.account-mark {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  background: var(--bg-elevated); color: var(--text-secondary); border-radius: 8px;
+}
+.account-mark img { width: 24px; height: 24px; object-fit: contain; }
+.account-identity, .account-amount { display: grid; min-width: 0; gap: 4px; }
+.account-amount { text-align: right; }
+.workspace-account-row strong { font-weight: 500; }
+.account-identity small, .account-share { color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+.account-share { display: grid; grid-template-columns: minmax(0, 72px) 44px; justify-content: end; gap: 8px; align-items: center; }
+.account-share > span:first-child { height: 4px; border-radius: 2px; background: var(--border-soft); }
+.account-share i { display: block; height: 100%; border-radius: inherit; background: var(--overview-accent); }
 .workspace-mark-small { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .workspace-allocation-list { margin-top: 12px; }
 .workspace-allocation-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
@@ -73,17 +130,12 @@
 .workspace-allocation-bar { display: flex; gap: 4px; height: 12px; border-radius: 4px; overflow: hidden; }
 .workspace-concentration { border-top: 1px solid var(--border-soft); padding-top: 20px; font-size: 12px; color: var(--text-muted); line-height: 22px; }
 .workspace-concentration h3 { color: var(--text-primary); font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-.workspace-conversion { padding: 16px; background: var(--bg-surface); margin-top: 16px; border-radius: 12px; border: 1px solid var(--border-soft); }
-.workspace-conversion strong { font-weight: 600; overflow-wrap: anywhere; }
-.workspace-conversion p { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 .workspace-activity-row { min-width: 0; overflow-wrap: anywhere; border-bottom: 1px solid var(--border-soft); }
 .workspace-recurring-row, .workspace-credit-row { border-bottom: 1px solid var(--border-soft); padding: 16px 0; }
 .workspace-recurring-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .workspace-recurring-actions > div { margin-right: 8px; }
 .workspace-recurring-actions button { min-width: 44px; min-height: 44px; }
 .workspace-credit-row label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-.workspace-demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border-soft); padding-bottom: 16px; font-size: 12px; color: var(--text-muted); }
-.workspace-demo-banner > div { display: flex; align-items: center; gap: 8px; }
 [role="dialog"] { font-family: var(--font-body), Manrope, sans-serif; }
 .dialog-overlay > :first-child { border-radius: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; background: var(--bg-surface); }
 .dialog-overlay h2, .dialog-overlay h3 { font-size: 18px; line-height: 26px; }
@@ -110,7 +162,6 @@
   .holdings-table .workspace-mark-small { display: none; }
   .holding-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-tabs { gap: 20px; }
-  .workspace-demo-banner { align-items: flex-start; }
   .dialog-overlay input:not([type="checkbox"]), .dialog-overlay select { font-size: 16px; }
 }
 
@@ -120,7 +171,7 @@
   stroke-width: 1.5;
 }
 .app-workspace svg.lucide, [role="dialog"] svg.lucide { width: 16px; height: 16px; }
-.workspace-navigation svg.lucide, .workspace-tools svg.lucide, .overview-currency-heading svg.lucide,
+.workspace-navigation svg.lucide, .workspace-tools svg.lucide, .workspace-icon-button svg.lucide,
 .workspace-header-action svg.lucide { width: 20px; height: 20px; }
 :where(.app-workspace, [role="dialog"]) button {
   transition: color 140ms cubic-bezier(.22,1,.36,1), background-color 140ms cubic-bezier(.22,1,.36,1), border-color 140ms cubic-bezier(.22,1,.36,1);
@@ -133,25 +184,26 @@
 .dialog-overlay :is(.p-6,.px-6) { min-width: 0; }
 .workspace-tabs button, .workspace-secondary-button { font-size: 13px; }
 .workspace-credit-row button, .workspace-credit-row input, .card-payment { min-height: 44px; }
-.money-balance .workspace-metric-value { display: block; }
-.money-balance .workspace-metric-label { margin-bottom: 4px; }
-.money-balance > button { max-width: 100%; }
 .workspace-table-scroll { scrollbar-width: thin; }
-.workspace-account-row small, .workspace-allocation-row small { line-height: 16px; }
+.workspace-allocation-row small { line-height: 16px; }
 @container (max-width: 210px) {
   .workspace-metric .workspace-metric-value { font-size: clamp(16px, 10.6cqi, 22px); line-height: 28px; }
 }
 @media (max-width: 899px) {
-  .money-balance { padding-bottom: 16px; gap: 8px; }
-  .money-balance-actions { gap: 4px; }
-  .money-content { margin-top: 16px; }
+  .workspace-content .money-balance + div { margin-top: 4px; }
+  .money-balance-button { gap: 12px; padding: 8px 0; }
+  .balance-main { gap: 0; }
+  .balance-main strong { font-size: 24px; line-height: 32px; }
+  .balance-component { display: none; }
+  .money-content { margin-top: 12px; }
+  .money-content .workspace-stack { gap: 8px; }
   .money-toolbar { gap: 4px; }
   .money-toolbar h2 { font-size: 15px; }
   .workspace-period { gap: 0; }
   .workspace-period strong { min-width: 108px; }
   .workspace-metrics { padding-bottom: 16px; gap: 12px 16px; }
   .workspace-metric-label { margin-bottom: 4px; }
-  .money-toolbar + .workspace-metrics { margin-top: 12px; }
+  .money-toolbar + .workspace-metrics { margin-top: 8px; padding-bottom: 12px; }
   .money-card-scope { margin-top: 4px; gap: 0; }
   .money-card-scope button { font-size: 11px; padding: 4px; min-height: 36px; }
   .workspace-section-heading { margin-bottom: 8px; }
@@ -171,10 +223,28 @@
   .workspace-table .holding-asset { width: 30%; }
   .workspace-table td strong { font-size: 12px; }
   .workspace-activity-row > :last-child > div:first-child > div { max-width: 100%; }
+  .workspace-activity-row > :last-child > div:first-child > div:first-child { font-size: 13px; }
   .dialog-overlay { padding-inline: 12px; }
   .dialog-overlay .p-6, .dialog-overlay .p-5, .dialog-overlay .px-6 { padding: 16px; }
   .card-detail-totals { gap: 8px; }
   .card-detail-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .card-detail-totals .text-2xl { font-size: 16px; line-height: 24px; margin-top: 0; }
   .category-total { padding: 12px 16px; }
+}
+
+@media (max-width: 599px) {
+  .account-dialog.dialog-overlay { padding: max(12px, env(safe-area-inset-top)) 0 0; }
+  .account-dialog .account-panel {
+    margin-block: auto 0; border: 0; border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .account-panel header { padding: 4px 8px 4px 16px; }
+  .account-scroll { padding: 16px 16px 12px; }
+  .account-overview strong { font-size: 28px; line-height: 36px; }
+  .workspace-account-row { gap: 8px; }
+  .account-share { grid-template-columns: minmax(0, 52px) 44px; gap: 4px; }
+}
+@media (max-width: 374px) {
+  .workspace-account-row { font-size: 13px; }
+  .account-share { grid-template-columns: minmax(0, 36px) 44px; }
 }

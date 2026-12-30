@@ -7,7 +7,7 @@ const { build } = require('esbuild');
 const postcss = require('postcss');
 const tailwind = require('tailwindcss');
 const { chromium } = require('playwright');
-const { checkOverview } = require('./check-overview.cjs');
+const { checkWorkspace } = require('./check-workspace.cjs');
 
 const root = path.resolve(__dirname, '..');
 const fixtures = path.join(__dirname, 'fixtures');
@@ -94,8 +94,8 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const errors = [];
-  await checkOverview(browser, base, output);
-  if (process.env.UI_OVERVIEW_ONLY) return;
+  await checkWorkspace(browser, base, output);
+  if (process.env.UI_WORKSPACE_ONLY) return;
 
   for (const viewport of [
     { width: 390, height: 844 }, { width: 375, height: 667 }, { width: 320, height: 568 },
@@ -106,7 +106,7 @@ async function main() {
       const page = await context.newPage();
       page.on('pageerror', (error) => errors.push(error.message));
       // These forms are the production components; their actions are replaced at bundle time.
-      for (const form of ['auto', 'money', 'settlement', 'trade', 'funding']) {
+      for (const form of ['auto', 'money', 'settlement', 'trade']) {
         await page.goto(`${base}/?form=${form}`);
         const dialog = await checkOverlay(page, viewport);
         const firstInput = dialog.locator('input').first();
@@ -128,16 +128,16 @@ async function main() {
 
       await page.locator('input[type="password"]').fill('ui-test');
       await page.getByRole('button', { name: 'Unlock workspace' }).click();
-      await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Money', exact: true }).click();
+      await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Cash Flow', exact: true }).click();
       await page.getByRole('button', { name: 'View cards' }).click();
       let dialog = await checkOverlay(page, viewport);
       if (viewport.width === 390 && viewport.height === 844 && reducedMotion === 'reduce') {
         await page.screenshot({ path: path.join(output, 'cards-mobile.png') });
       }
       await dialog.getByRole('button', { name: 'Close card details' }).click();
-      await page.getByText('Total balance', { exact: true }).click();
+      await page.getByRole('button', { name: /Net balance/ }).click();
       dialog = await checkOverlay(page, viewport);
-      await dialog.getByRole('button', { name: 'Close wallet snapshot' }).click();
+      await dialog.getByRole('button', { name: 'Close account balances' }).click();
 
       await page.getByRole('tab', { name: 'Accounts', exact: true }).click();
       assert.match(await page.getByRole('tabpanel').innerText(), /Bank/);
@@ -146,7 +146,7 @@ async function main() {
       await checkOverlay(page, viewport);
       await page.getByRole('button', { name: 'Close auto-debit form' }).click();
       await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Money fits viewport');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Cash Flow fits viewport');
       if (reducedMotion === 'reduce' && [390, 1440].includes(viewport.width) && viewport.height > 800) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({ path: path.join(output, `money-${viewport.width}.png`), fullPage: true });
@@ -168,22 +168,11 @@ async function main() {
       await dialog.getByRole('button', { name: 'Edit transaction', exact: true }).first().click();
       await page.getByRole('button', { name: 'Close transaction form' }).click();
 
+      await search(page, 'Invest');
+      await page.getByRole('heading', { level: 1, name: 'Invest' }).waitFor();
       await search(page, 'Cash Flow');
-      await page.getByRole('heading', { level: 1, name: /Funding/ }).waitFor();
-      const converted = page.locator('.workspace-metric').filter({ has: page.getByText('Net converted · USD', { exact: true }) });
-      assert.match(await converted.innerText(), /\$7,000\.00/);
-      assert.match(await page.locator('.workspace-metric').filter({ has: page.getByText('Available cash · USD', { exact: true }) }).innerText(), /\$5,000\.00/);
-      await page.getByRole('heading', { name: 'Deposits and withdrawals · MYR' }).waitFor();
-      await page.getByRole('tab', { name: 'Conversions', exact: true }).click();
-      await page.getByRole('heading', { name: 'USD conversions', exact: true }).waitFor();
-      await page.getByRole('button', { name: 'Add cash flow', exact: true }).click();
-      await checkOverlay(page, viewport);
-      await page.getByRole('button', { name: 'Close cash flow form' }).click();
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Funding fits viewport');
-      if (reducedMotion === 'reduce' && (viewport.width === 390 || viewport.width === 1440) && viewport.height > 800) {
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.screenshot({ path: path.join(output, `funding-${viewport.width}.png`), fullPage: true });
-      }
+      await page.getByRole('heading', { level: 1, name: 'Cash Flow' }).waitFor();
+      await page.getByRole('heading', { name: 'Spending by category' }).waitFor();
       await search(page, 'AAPL');
       await page.getByRole('heading', { name: 'Active holdings' }).waitFor();
       await page.getByRole('button', { name: 'AAPL holding details', exact: true }).click();

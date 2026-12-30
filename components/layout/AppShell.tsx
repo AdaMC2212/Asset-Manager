@@ -4,24 +4,20 @@ import React from 'react';
 import { AppContent } from './AppContent';
 import { AppSidebar } from './AppSidebar';
 import { AppTopbar } from './AppTopbar';
-import { AppModule, AppShellViewState, InvestmentTab } from '../../types/ui';
+import { AppModule } from '../../types/ui';
 
 interface AppShellProps {
   activeModule: AppModule;
-  activeInvTab: InvestmentTab;
-  viewState: AppShellViewState;
+  title: string;
   hideValues: boolean;
   loading: boolean;
-  isDemo?: boolean;
   primaryActionLabel: string;
   primaryActionDisabled?: boolean;
-  periodLabel: string;
+  subtitle: React.ReactNode;
   syncLabel: string;
   syncFailed?: boolean;
-  headerSlot?: React.ReactNode;
   children: React.ReactNode;
   onSelectModule: (module: AppModule) => void;
-  onSelectInvTab: (tab: InvestmentTab) => void;
   onOpenSearch: () => void;
   onRefresh: () => void;
   onTogglePrivacy: () => void;
@@ -30,20 +26,16 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({
   activeModule,
-  activeInvTab,
-  viewState,
+  title,
   hideValues,
   loading,
-  isDemo,
   primaryActionLabel,
   primaryActionDisabled,
-  periodLabel,
+  subtitle,
   syncLabel,
   syncFailed,
-  headerSlot,
   children,
   onSelectModule,
-  onSelectInvTab,
   onOpenSearch,
   onRefresh,
   onTogglePrivacy,
@@ -53,28 +45,25 @@ export const AppShell: React.FC<AppShellProps> = ({
     <div className="app-workspace">
         <AppSidebar
           activeModule={activeModule}
-          activeInvTab={activeInvTab}
           onSelectModule={onSelectModule}
-          onSelectInvTab={onSelectInvTab}
         />
 
         <div className="workspace-main">
           <AppTopbar
-            title={viewState.title}
+            title={title}
             hideValues={hideValues}
             loading={loading}
             primaryActionLabel={primaryActionLabel}
             primaryActionDisabled={primaryActionDisabled}
-            periodLabel={periodLabel}
+            subtitle={subtitle}
             syncLabel={syncLabel}
             syncFailed={syncFailed}
-            overview={activeModule === 'overview'}
             onOpenSearch={onOpenSearch}
             onRefresh={onRefresh}
             onTogglePrivacy={onTogglePrivacy}
             onPrimaryAction={onPrimaryAction}
           />
-          <AppContent headerSlot={headerSlot} overview={activeModule === 'overview'}>{children}</AppContent>
+          <AppContent>{children}</AppContent>
         </div>
     </div>
   );

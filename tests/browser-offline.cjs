@@ -17,8 +17,11 @@ async function main() {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`${base}/demo`);
-    await page.getByRole('heading', { level: 1, name: /Overview/ }).waitFor();
-    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Money', exact: true }).click();
+    await page.getByRole('heading', { level: 1, name: 'Cash Flow', exact: true }).waitFor();
+    const spending = page.getByRole('region', { name: 'Spending by category' });
+    await spending.locator('.spending-row').first().waitFor();
+    assert.match(await spending.innerText(), /1,044\.40[\s\S]*Unpaid card purchases[\s\S]*134\.90[\s\S]*909\.50/);
+    assert.deepEqual(await page.locator('.workspace-nav-item').allTextContents(), ['Cash Flow', 'Invest']);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
     const registration = await page.evaluate(async () => {
       const worker = await navigator.serviceWorker.ready;
@@ -31,11 +34,12 @@ async function main() {
       assert.equal((await context.request.get(`${base}${resource}`)).status(), 200, resource);
     }
 
+    const output = process.env.UI_SCREENSHOT_DIR || path.join(os.tmpdir(), 'asset-manager-ui-checks');
+    await fs.mkdir(output, { recursive: true });
+    await page.screenshot({ path: path.join(output, 'demo-money.png') });
     await page.getByRole('button', { name: 'View cards' }).click();
     const dialog = page.getByRole('dialog', { name: 'Unpaid card balances' });
     assert.deepEqual(await dialog.boundingBox(), { x: 0, y: 0, width: 390, height: 844 });
-    const output = process.env.UI_SCREENSHOT_DIR || path.join(os.tmpdir(), 'asset-manager-ui-checks');
-    await fs.mkdir(output, { recursive: true });
     await page.screenshot({ path: path.join(output, 'next-demo-cards.png') });
     await page.getByRole('button', { name: 'Close card details' }).click();
 
@@ -47,7 +51,7 @@ async function main() {
     await page.screenshot({ path: path.join(output, 'offline-mobile.png') });
     await context.setOffline(false);
     await page.goto(`${base}/demo`);
-    await page.getByRole('heading', { level: 1, name: /Overview/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'Cash Flow', exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log('PASS real Next.js demo: viewport dialog, worker install/activation, static-only cache, offline fallback, online recovery');
   } finally {

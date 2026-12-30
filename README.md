@@ -4,30 +4,47 @@ AssetManager is a Next.js + TypeScript web app for tracking investments, cash fl
 
 ## Features
 
-- Dark, purpose-led workspace with Overview, Money, Invest, and Funding
-- Money Activity, Accounts, and Auto-debits tabs with monthly cash flow and card balances
-- Spending by category in Overview and Money, with purchase and payment dates
-- Portfolio dashboard with holdings, allocation, and P/L insights
-- Cash flow tracking for MYR deposits and USD conversions
-- Money manager for account balances and transactions
-- Command palette (`Ctrl/Cmd + K`) for fast navigation and actions
-- PWA support with service worker registration
-
-The same dark theme is used for entry forms, card settlement, search, and account
-details. MYR money and USD investments remain separate; privacy hides amounts,
-rates, and chart proportions. The read-only `/demo` route previews every screen
-without modifying Google Sheets.
+- **Cash Flow** opens first with monthly income, expenses, card balances and ranked spending. Activity, Accounts and Auto-debits sit below the ranking.
+- **Invest** shows USD holdings, portfolio value, returns, allocation and available cash. Use **Add trade** to record a trade.
+- Search with `Ctrl/Cmd + K`. Search for “money” or “cash flow” to open Cash Flow.
+- Hide amounts and chart proportions independently on each tab.
+- Preview both tabs with sample data on the read-only `/demo` route.
 
 ## Spending by category
 
-Overview shows the four largest categories for the current month. Select **Show all** to see the rest. Each percentage uses the total across all categories. In Money, choose a month or filter by account and date range. The transaction type filter only affects Activity.
+Choose a month in Cash Flow. The chart shows the four largest categories first.
+Select **Show all** for the rest or tap a category to inspect its transactions.
+The percentages use spending across all categories. In Activity, account and
+date filters also update the chart and cash flow. The transaction type filter
+only affects Activity. **All dates** includes records from earlier months.
 
-- **Purchases** counts expenses on their purchase dates through today, including unpaid card charges.
-- **Paid** follows cash flow. It counts a card charge when settled and other expenses on their recorded dates. It uses the full selected period, including any future-dated expenses in that period.
-- Both views exclude income and transfers, including card repayments. **Net cash flow by category** in Money includes income.
-- Select a row to see the transactions behind the amount. Hiding values removes the ranking and chart as well as the amounts.
+**Spending** counts expenses on the purchase date through today. Card purchases
+appear immediately. **Money out** counts card charges on the recorded payment
+date and other expenses on their recorded dates. The app excludes the card
+payment transfer to avoid counting a charge twice. **Net cash flow** is
+income minus money out.
 
-The read-only demo uses the existing sample purchases dated to the current month, capped at today's date.
+For example, an RM 80 card purchase in December appears in December’s spending.
+If you pay it in January, December shows RM 80 under card purchases paid later.
+January adds RM 80 to money out for an earlier purchase. Unpaid purchases and
+future-dated expenses in the selected cash-flow period have their own lines.
+
+## Account balances
+
+Tap **Net balance** at the top of Cash Flow or open **Accounts**. Both views
+show current MYR balances across all accounts, even when viewing a past month.
+Net balance adds the recorded balances once, including negative card balances,
+overdrafts and positive credits. USD holdings stay in Invest.
+
+**Cash and wallets** groups banks, debit cards, cash and wallets. Percentages
+compare each account with this subtotal. They disappear if cash is overdrawn,
+the subtotal is zero or only one cash account exists. Other account types and
+credit cards have separate groups.
+
+**Unpaid charges** tracks outstanding card purchases from transactions across
+months. The net balance already includes the recorded card balances, so the app
+does not subtract these charges again. Privacy mode masks amounts and removes
+balance rankings, percentage bars and debt indicators.
 
 ## Stack
 
@@ -90,11 +107,10 @@ or workspace HTML. An online visit is required to install offline support.
   found by their `Total Invested`, `Total Cash`, and `Net Asset` labels (currently
   `H22`, `H28`, and `H31`). Missing values or formula errors fail the refresh
   instead of being silently displayed as zero.
-- Funding uses `Cash Flow!A:D` for deposits/withdrawals and `F:J` for currency
-  exchanges, with headers on row 2. Withdrawals and USD-to-MYR exchanges are
-  negative in the app's net funding totals and history. New deposits include
-  `Deposit` in column C; conversions include `MYR to USD` in column J. The older
-  single-header `A:C`/`E:H` layout remains supported through header detection.
+- The app leaves the existing investment funding sheet (`Cash Flow`) in place.
+  Neither tab requests deposits or conversions. The spreadsheet helpers still
+  support the existing and legacy layouts. The Cash Flow tab reads account
+  transactions, and Invest reads portfolio values independently.
 - `/demo` and the no-credentials workspace are read-only. Forms and server-side
   mutation guards both enforce this for normal app requests.
 - Credit-card settlement updates the charges and appends the payment in one

@@ -1,14 +1,11 @@
-import { portfolio, cashFlow, money } from './ui-data';
+import { portfolio, money } from './ui-data';
 
 export const checkDatabaseStatus = async () => ({ configured: true, initialized: true, isDemo: false });
 export const getPortfolioData = async () => portfolio;
-export const getCashFlowData = async () => cashFlow;
 export const getMoneyManagerData = async () => money;
 const rejectWrite = async () => { throw new Error('Financial writes are disabled in browser tests.'); };
 export {
   rejectWrite as addTrade,
-  rejectWrite as addDeposit,
-  rejectWrite as addConversion,
   rejectWrite as addMoneyTransaction,
   rejectWrite as updateMoneyTransaction,
   rejectWrite as deleteMoneyTransaction,

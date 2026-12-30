@@ -10,10 +10,9 @@ interface AppTopbarProps {
   loading: boolean;
   primaryActionLabel: string;
   primaryActionDisabled?: boolean;
-  periodLabel: string;
+  subtitle: React.ReactNode;
   syncLabel: string;
   syncFailed?: boolean;
-  overview?: boolean;
   onOpenSearch: () => void;
   onRefresh: () => void;
   onTogglePrivacy: () => void;
@@ -21,16 +20,16 @@ interface AppTopbarProps {
 }
 
 export const AppTopbar: React.FC<AppTopbarProps> = ({
-  title, hideValues, loading, primaryActionLabel, primaryActionDisabled, periodLabel, syncLabel,
-  syncFailed, overview, onOpenSearch, onRefresh, onTogglePrivacy, onPrimaryAction,
+  title, hideValues, loading, primaryActionLabel, primaryActionDisabled, subtitle, syncLabel,
+  syncFailed, onOpenSearch, onRefresh, onTogglePrivacy, onPrimaryAction,
 }) => {
   const readOnly = useReadOnly();
   return (
-    <header className={`workspace-topbar${overview ? ' is-overview' : ''}`}>
+    <header className="workspace-topbar">
       <div className="workspace-heading">
         <h1>{title}</h1>
         <p>
-          {periodLabel}
+          {subtitle}
           <span className="workspace-mobile-sync"><span> · </span><button type="button" onClick={onRefresh} disabled={loading} title="Refresh data">{syncLabel}</button></span>
         </p>
       </div>

@@ -28,8 +28,8 @@ export const MoneyStatsRow: React.FC<MoneyStatsRowProps> = ({
     <div className="workspace-metrics">
       {[
         { label: 'Income', value: income, color: '' },
-        { label: 'Paid expenses', value: expense, color: '' },
-        { label: 'Net', value: balance, color: balance >= 0 ? 'overview-positive' : 'overview-negative' },
+        { label: 'Money out', value: expense, color: '' },
+        { label: 'Net cash flow', value: balance, color: balance >= 0 ? 'overview-positive' : 'overview-negative' },
       ].map((metric) => (
         <div className="workspace-metric" key={metric.label}>
           <p className="workspace-metric-label">{metric.label}</p>
@@ -49,7 +49,7 @@ export const MoneyStatsRow: React.FC<MoneyStatsRowProps> = ({
         <button type="button" className="money-card-value focus-ring"
           aria-label={creditCardView === 'statement' ? 'View statement' : 'View cards'}
           onClick={() => { if (swiped.current) { swiped.current = false; return; } onOpenOutstandingDetails?.(); }}>
-          <span className="workspace-metric-label">{creditCardView === 'statement' ? 'Statement' : 'Outstanding'} <ArrowUpRight size={14} /></span>
+          <span className="workspace-metric-label">{creditCardView === 'statement' ? 'Latest statement' : 'Unpaid charges'} <ArrowUpRight size={14} /></span>
           <span className="workspace-metric-value">{currency(creditCardView === 'statement' ? statement : outstanding)}</span>
         </button>
         <div className="money-card-scope" role="group" aria-label="Card balance scope">

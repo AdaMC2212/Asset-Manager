@@ -1,15 +1,14 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, X, LayoutGrid, LineChart, Plus, RefreshCw, Search, Wallet } from 'lucide-react';
-import { AppModule, CommandSearchItem, InvestmentTab, QuickActionType } from '../types/ui';
+import { ArrowRight, X, LineChart, Plus, RefreshCw, Search, Wallet } from 'lucide-react';
+import { AppModule, CommandSearchItem, QuickActionType } from '../types/ui';
 import { ModalPortal } from './ui/ModalPortal';
 
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectModule: (module: AppModule) => void;
-  onSelectInvestmentTab?: (tab: InvestmentTab) => void;
   onRunAction?: (action?: QuickActionType) => void;
   searchItems: CommandSearchItem[];
 }
@@ -30,7 +29,6 @@ const getIcon = (item: CommandSearchItem) => {
     return <Plus className="h-4 w-4" />;
   }
   if (item.module === 'manager') return <Wallet className="h-4 w-4" />;
-  if (item.module === 'overview') return <LayoutGrid className="h-4 w-4" />;
   return <LineChart className="h-4 w-4" />;
 };
 
@@ -38,7 +36,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
   onSelectModule,
-  onSelectInvestmentTab,
   onRunAction,
   searchItems,
 }) => {
@@ -77,15 +74,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [filtered]);
 
   const executeItem = (item: CommandSearchItem) => {
-    if (item.module) {
-      onSelectModule(item.module);
-      if (item.id === 'module-funding') {
-        onSelectInvestmentTab?.('funding');
-      }
-      if (item.id === 'module-investment' || item.type === 'asset') {
-        onSelectInvestmentTab?.('dashboard');
-      }
-    }
+    if (item.module) onSelectModule(item.module);
     if (item.action) {
       onRunAction?.(item.action);
     }

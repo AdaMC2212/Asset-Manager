@@ -1,4 +1,4 @@
-import { CashFlowSummary, MoneyManagerData, PortfolioSummary } from '../../types';
+import { MoneyManagerData, PortfolioSummary } from '../../types';
 import { localISODate } from '../../lib/dates';
 
 export const portfolio: PortfolioSummary = {
@@ -8,11 +8,6 @@ export const portfolio: PortfolioSummary = {
     currentValue: 2500, totalCost: 2000, unrealizedPL: 500, unrealizedPLPercent: 25,
     allocation: 33.333, sector: 'Technology', assetClass: 'Equity',
   }],
-};
-
-export const cashFlow: CashFlowSummary = {
-  totalDepositedMYR: 30000, totalConvertedMYR: 30000, totalConvertedUSD: 7000,
-  avgRate: 4.28, deposits: [], conversions: [],
 };
 
 export const money: MoneyManagerData = {

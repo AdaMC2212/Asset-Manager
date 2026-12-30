@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, Eye, EyeOff, X } from 'lucide-react';
-import { MoneyAccount } from '../types';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronRight, Eye, EyeOff, X } from 'lucide-react';
+import type { MoneyAccount } from '../types';
+import { formatBalance, groupAccounts } from '../lib/accountBalances';
 import { ModalPortal } from './ui/ModalPortal';
 import { AccountList } from './MoneyManager/AccountList';
 
@@ -14,42 +15,78 @@ interface TotalBalanceCardProps {
   syncFailed?: boolean;
 }
 
-export const TotalBalanceCard: React.FC<TotalBalanceCardProps> = ({ totalBalance, accounts, hideValues, onTogglePrivacy, syncFailed = false }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+function AccountDialog({ accounts, totalBalance, hideValues, onTogglePrivacy, onClose }:
+  TotalBalanceCardProps & { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!isModalOpen) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setIsModalOpen(false); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [isModalOpen]);
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
+  const dismiss = () => {
+    dialog.current?.close();
+    onClose();
+  };
+
+  return (
+    <dialog role="dialog" ref={dialog} aria-labelledby="account-title" className="dialog-overlay account-dialog"
+      onCancel={dismiss} onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+      <div className="account-panel">
+        <header>
+          <h2 id="account-title">Account balances</h2>
+          <button type="button" onClick={onTogglePrivacy} className="workspace-icon-button"
+            aria-label={hideValues ? 'Show account balances' : 'Hide account balances'}>
+            {hideValues ? <EyeOff /> : <Eye />}
+          </button>
+          <button type="button" aria-label="Close account balances" onClick={dismiss} className="workspace-icon-button">
+            <X />
+          </button>
+        </header>
+        <div className="account-scroll">
+          <AccountList accounts={accounts} totalBalance={totalBalance} hideValues={hideValues} />
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export function TotalBalanceCard(props: TotalBalanceCardProps) {
+  const { accounts, totalBalance, hideValues, syncFailed } = props;
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const groups = groupAccounts(accounts, hideValues);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
 
   return (
     <>
-      <section className="money-balance">
-        <button type="button" className="text-left focus-ring" onClick={() => setIsModalOpen(true)}>
-          <span className="workspace-metric-label">Total balance <ArrowUpRight size={14} /></span>
-          <span className="workspace-metric-value">{hideValues ? 'RM ****' : `RM ${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</span>
+      <section className="money-balance" aria-label="Current balances">
+        <button type="button" ref={trigger} className="money-balance-button focus-ring"
+          aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <span className="balance-main">
+            <span>Net balance</span>
+            <strong className={!hideValues && totalBalance < 0 ? 'overview-negative' : ''}>
+              {formatBalance(totalBalance, hideValues)}
+            </strong>
+          </span>
+          {groups.length > 1 && groups.map(group => (
+            <span className="balance-component" key={group.key}>
+              <span>{group.label}</span>
+              <strong className={!hideValues && group.total < 0 ? 'overview-negative' : ''}>
+                {formatBalance(group.total, hideValues)}
+              </strong>
+            </span>
+          ))}
+          <span className="balance-link">
+            {accounts.length} {accounts.length === 1 ? 'account' : 'accounts'} <ChevronRight aria-hidden="true" />
+          </span>
         </button>
-        <div className="money-balance-actions">
-          <span>{accounts.length} accounts / MYR</span>
-          {syncFailed ? <span role="status" className="overview-negative">Sync incomplete</span> : null}
-          <button type="button" onClick={onTogglePrivacy} title={hideValues ? 'Show money balances' : 'Hide money balances'}
-            aria-label={hideValues ? 'Show money balances' : 'Hide money balances'} className="workspace-icon-button focus-ring">
-            {hideValues ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
-        </div>
+        {syncFailed ? <span role="status" className="overview-negative">Sync incomplete</span> : null}
       </section>
-      {isModalOpen ? <ModalPortal>
-        <div role="dialog" aria-modal="true" aria-label="Wallet snapshot" className="dialog-overlay z-[110] bg-black/70 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}>
-          <div className="panel-elevated w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[var(--border-soft)] px-6 py-4">
-              <h2>Wallet snapshot</h2>
-              <button type="button" aria-label="Close wallet snapshot" onClick={() => setIsModalOpen(false)} className="workspace-icon-button"><X size={20} /></button>
-            </div>
-            <div className="px-6 pb-6"><AccountList accounts={accounts} hideValues={hideValues} /></div>
-          </div>
-        </div>
-      </ModalPortal> : null}
+      {open && <ModalPortal><AccountDialog {...props} onClose={close} /></ModalPortal>}
     </>
   );
-};
+}
